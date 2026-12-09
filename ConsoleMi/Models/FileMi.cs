@@ -2,6 +2,7 @@ namespace ConsoleMi.Corp.Models;
 
 public static class FileMi
 {
+    public static event Action<Exception>? FileExceptionAction;
     private static List<string> AllsFolders = new();
 
     private static string[] Dirs(string source)
@@ -64,8 +65,7 @@ public static class FileMi
     {
 
         return [.. from string path in paths
-                    where path != null
-                    where path.Trim() != ""
+                    where !string.IsNullOrWhiteSpace(path)
                     select path];
     }
     private static string[] SearchFileDir(string source, string word)

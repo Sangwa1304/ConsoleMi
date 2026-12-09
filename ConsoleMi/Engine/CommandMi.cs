@@ -75,7 +75,7 @@ static class CommandeMi
             case "document":
             case "documents":
             case "Document":
-                pathName = Info.FolderUser.Documents;
+                pathName = Infomations.FoldersUser.Documents;
                 break;
 
             case "Image":
@@ -86,7 +86,7 @@ static class CommandeMi
             case "IMAGES":
             case "Pictures":
             case "pictures":
-                pathName = Info.FolderUser.Pictures;
+                pathName = Infomations.FoldersUser.Pictures;
                 break;
 
             case "Videos":
@@ -96,14 +96,14 @@ static class CommandeMi
             case "video":
             case "movie":
             case "movies":
-                pathName = Info.FolderUser.Movies;
+                pathName = Infomations.FoldersUser.Movies;
                 break;
 
             case "music":
             case "musique":
             case "Musique":
             case "Music":
-                pathName = Info.FolderUser.Music;
+                pathName = Infomations.FoldersUser.Music;
                 break;
 
             case "Downloads":
@@ -111,19 +111,19 @@ static class CommandeMi
             case "download":
             case "Download":
             case "DOWNLOADS":
-                pathName = Info.FolderUser.Downloads;
+                pathName = Infomations.FoldersUser.Downloads;
                 break;
 
             case "home":
             case "Home":
-                pathName = Info.FolderUser.Home;
+                pathName = Infomations.FoldersUser.Home;
                 break;
 
             case "Desktop":
             case "Bureau":
             case "bureau":
             case "desktop":
-                pathName = Info.FolderUser.Desktop;
+                pathName = Infomations.FoldersUser.Desktop;
                 break;
 
             default:

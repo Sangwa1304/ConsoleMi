@@ -1,15 +1,15 @@
 ﻿using System.Diagnostics;
 using ConsoleMi.ConsoleMiCorps;
 using ConsoleMi.Corp.Models;
+using ConsoleMi.Engine;
 class ProgramMi
 {
-    private static ConsoleM Mi = new();
-    public static string Folder{get => Mi.GetFolder;}
-    public static Logging log = new();
+    private static NavigationMi Mi = new();
+    public static string Folder{get => Mi.ActuFolder;}
+    public static LoggingEngine log = new();
     public static GestionnaireException Exceptions{get;private set;} = new();
     public static void Main(string[] args)
     {
-
         try
         {
             Console.Title = "ConsoleMi";
@@ -49,7 +49,7 @@ class ProgramMi
                         }
                         else if(arg.Trim() != "")
                         {
-                            var file  = Path.Combine(Mi.GetFolder,arg);
+                            var file  = Path.Combine(Mi.ActuFolder,arg);
                             if(Path.Exists(file))
                             {
                                 var info = PathInfo.GetPathInfoString(file);
@@ -183,13 +183,13 @@ class ProgramMi
     }
     public static string ParserCombine(string arg)
     {
-        return Path.Combine(Mi.GetFolder, arg);
+        return Path.Combine(Mi.ActuFolder, arg);
     }
 
     internal static void SetFolder(string arg)
     {
-        Mi.SetFolder(arg);
-        log.WriteInfo($"modification du path",Mi.GetFolder);
+        Mi.ActuFolder = arg;
+        log.WriteInfo($"modification du path",Mi.ActuFolder);
     }
 }
 

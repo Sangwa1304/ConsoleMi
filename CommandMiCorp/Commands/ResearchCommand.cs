@@ -1,0 +1,104 @@
+﻿using System.Collections.Concurrent;
+using static System.Net.WebRequestMethods;
+
+namespace CommandMiCorp.Commands;
+
+public class ResearchCommand 
+{
+    readonly EnumerableSync<IEnumerable<string>> Collection = new();
+    readonly string[] PaternStart = ["."];
+    readonly string[] PaternContains =["AppData"];
+    Task? Tak = null;
+    private async IAsyncEnumerable<string> Research(string path, string context, FilterReach filter)
+    {
+        if(Path.Exists(path))
+        {
+            string target = Directory.Exists(path) ? path :
+                Path.GetDirectoryName(path) ?? throw new ArgumentException(null, nameof(path));
+            if(Tak == null)Tak = Task.Run(()=>{Reaserch(target,context);Collection.CompleteAdding();});
+            await foreach (var d in Collection)
+            {
+                await foreach (var file in filter.Filter(d))
+                {
+                    yield return file;
+                }
+            }
+        }
+    }
+    /// <summary>
+    /// Recherche avec retour en mode persistant, liberer la fonction "consomator" 
+    /// pour n'est pas friser la recherche.
+    /// </summary>
+    /// <param name="path"></param>
+    /// <param name="context"></param>
+    /// <param name="consomator"></param>
+    /// <param name="countConsomator"></param>
+    /// <param name="filterExtention"></param>
+    /// <returns></returns>
+    public async Task StartSearch(string path,string context, Action<IAsyncEnumerable<string>> consomator, FilterReach filter, int countConsomator = 4)
+    {
+        IEnumerable<Task> span = [];
+        for (int i = 0; i < countConsomator; i++)
+        {
+            span = span.Append(Search(path, context, filter, consomator));
+            await Task.Delay(2);
+        }
+        await Task.WhenAll(span);
+    }
+    /// <summary>
+    /// Recherche avec retour en mode detacher, 
+    /// la fonction "consomator" est ignore, alors eviter des longs traitement dans cette fonction.
+    /// </summary>
+    /// <param name="path"></param>
+    /// <param name="context"></param>
+    /// <param name="consomator"></param>
+    /// <param name="countConsomator"></param>
+    /// <param name="filterExtention"></param>
+    /// <returns></returns>
+    public async Task StartSearch(string path, string context, Func<string,Task> consomator, FilterReach filter, int countConsomator = 4)
+    {
+        IEnumerable<Task> span = [];
+        for (int i = 0; i < countConsomator; i++)
+        {
+            span = span.Append(Search(path, context, filter, consomator));
+            await Task.Delay(2);
+        }
+        await Task.WhenAll(span);
+    }
+    private async Task Search(string path,string context, FilterReach filter, Action<IAsyncEnumerable<string>> consomator)
+    {
+        await Task.Delay(1);
+        consomator.Invoke(Research(path,context, filter));
+    }
+    private async Task Search(string path, string context, FilterReach filter, Func<string, Task> consomator)
+    {
+        await Task.Delay(1);
+       await foreach( var p in Research(path, context, filter))
+        {
+            _=consomator.Invoke(p);
+        }
+    }
+    void Reaserch(string path, string context,int profondeur = 0)
+    {
+        try
+        {
+
+            Collection.Add(Directory.EnumerateFiles(path, $"*{context}*",SearchOption.TopDirectoryOnly));
+        }
+        catch(Exception)
+        {
+            return;
+        }
+
+        if (profondeur > 9)
+        {
+            return;
+        }
+        foreach(var dir in Directory.EnumerateDirectories(path))
+        {
+            if(PaternStart.Any(p => Path.GetFileName(dir).StartsWith(p))) continue;
+            else if(PaternContains.Any(p => dir.Contains(p, StringComparison.CurrentCultureIgnoreCase))) continue;
+            Reaserch(dir,context,profondeur+1);
+        }
+    }
+}
