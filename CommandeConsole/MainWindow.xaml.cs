@@ -57,6 +57,7 @@ public partial class MainWindow : Window
 
         SourceInitialized += MainWindow_SourceInitialized;
         Deactivated += Window_Deactivated;
+        Closing += Window_Closing;
         Loaded += (_, _) =>
         {
             // La fenêtre reste visible au lancement : le raccourci sert ensuite
@@ -102,6 +103,20 @@ public partial class MainWindow : Window
 
     private void ToggleWindowVisibility()
     {
+        if (!IsVisible)
+        {
+            Show();
+
+            if (_isCompact)
+                RestoreExpandedMode();
+            else
+                Activate();
+
+            SearchInput.Focus();
+            Keyboard.Focus(SearchInput);
+            return;
+        }
+
         if (_isCompact)
             RestoreExpandedMode();
         else
@@ -193,14 +208,17 @@ public partial class MainWindow : Window
         }
     }
 
-    private void MinimizeMenuItem_Click(object sender, RoutedEventArgs e)
-    {
-        EnterCompactMode();
-    }
-
     private void CloseMenuItem_Click(object sender, RoutedEventArgs e)
     {
-        Close();
+        Hide();
+    }
+
+    private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        // La fermeture de l'interface ne termine pas le processus :
+        // le raccourci global reste enregistré pour la rappeler.
+        e.Cancel = true;
+        Hide();
     }
 
     private void SearchInput_TextChanged(object sender, TextChangedEventArgs e)
