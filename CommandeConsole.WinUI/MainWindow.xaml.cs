@@ -78,15 +78,6 @@ public sealed partial class MainWindow : Window
 
     private void MinimizeMenuItem_Click(object sender, RoutedEventArgs e)
     {
-        _appWindow.Presenter = OverlappedPresenter.Create();
-        if (_appWindow.Presenter is OverlappedPresenter presenter)
-        {
-            presenter.IsResizable = false;
-            presenter.IsMaximizable = false;
-            presenter.SetBorderAndTitleBar(false, false);
-        }
-        _appWindow.Hide();
-        // The system taskbar can still restore the window when minimized through its HWND.
         MinimizeWindow();
     }
 
