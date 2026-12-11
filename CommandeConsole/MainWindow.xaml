@@ -12,6 +12,8 @@
         Background="Transparent"
         WindowStartupLocation="CenterScreen"
         ShowInTaskbar="False"
+        Topmost="True"
+        Deactivated="Window_Deactivated"
         PreviewKeyDown="Window_PreviewKeyDown">
     <Grid Margin="12">
         <StackPanel x:Name="WindowContent">
@@ -188,5 +190,40 @@
                 </ListBox>
             </Border>
         </StackPanel>
+
+        <Border x:Name="CompactBubble"
+                Width="64"
+                Height="64"
+                CornerRadius="32"
+                Background="{DynamicResource CardBackground}"
+                BorderBrush="{DynamicResource CardBorderBrush}"
+                BorderThickness="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Visibility="Collapsed"
+                Cursor="SizeAll"
+                PreviewMouseLeftButtonDown="CompactBubble_PreviewMouseLeftButtonDown">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="20"
+                                  ShadowDepth="3"
+                                  Opacity="0.22"
+                                  Color="#253047"/>
+            </Border.Effect>
+            <Viewbox Width="25" Height="25">
+                <Canvas Width="24" Height="24">
+                    <Ellipse Canvas.Left="3"
+                             Canvas.Top="3"
+                             Width="13"
+                             Height="13"
+                             Stroke="{DynamicResource TextFillColorSecondaryBrush}"
+                             StrokeThickness="1.8"/>
+                    <Path Data="M 15 15 L 21 21"
+                          Stroke="{DynamicResource TextFillColorSecondaryBrush}"
+                          StrokeThickness="1.8"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"/>
+                </Canvas>
+            </Viewbox>
+        </Border>
     </Grid>
 </Window>
