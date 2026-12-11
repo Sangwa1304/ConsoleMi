@@ -32,7 +32,6 @@ public static class Program
 
     private async static Task InformeFast(string query, string file)
     {
-        Console.WriteLine(file);
         SearchResultFound?.Invoke(query, file);
     }
 
