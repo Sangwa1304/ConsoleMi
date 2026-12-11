@@ -1,66 +1,84 @@
-﻿using System.Collections;
+using System.Collections;
+using System.Collections.Concurrent;
 
 namespace CommandMiCorp;
 
-public class EnumerableSync<T> :IAsyncEnumerable<T>, IEnumerable<T>
+public class EnumerableSync<T> : IAsyncEnumerable<T>, IEnumerable<T>
 {
-    readonly List<T> Collection = [];
-    bool _IsCompleted = false;
-    bool IsCompleted {get => _IsCompleted; set
-    {
-        if(value && !IsCompleted)
-            {
-                _IsCompleted = true;
-            }
-    }}
+    private readonly ConcurrentQueue<T> _collection = new();
+    private readonly object _gate = new();
+    private TaskCompletionSource<bool> _changed = CreateSignal();
+    private bool _isCompleted;
+
     public void Add(T item)
     {
-        if(IsCompleted) throw new Exception();
-        Collection.Add(item);
-    }
-    string locking = "lock";
-    async IAsyncEnumerable<T> GetCollectionAsync()
-    {
-        while(Collection.Count != 0 || !IsCompleted)
+        TaskCompletionSource<bool> signal;
+
+        lock (_gate)
         {
-            T f;
-            if (Collection.Count == 0)
-            {
-                await Task.Delay(10);
-                continue;
-            }
-            try
-            {
-                locking = "you";
-                lock (locking)
-                {
-                    f= Collection[0];
-                    Collection.Remove(f);
-                }
-            }
-            catch(Exception)
-            {
-                continue;
-            }
-            yield return f;
+            if (_isCompleted)
+                throw new InvalidOperationException("La collection est déjà terminée.");
+
+            _collection.Enqueue(item);
+            signal = _changed;
+            _changed = CreateSignal();
         }
-    }
-    public IAsyncEnumerator<T> GetAsyncEnumerator(CancellationToken cancellationToken = default)
-    {
-        return GetCollectionAsync().GetAsyncEnumerator(cancellationToken);
-    }
-    public IEnumerator<T> GetEnumerator()
-    {
-       return Collection.GetEnumerator();
+
+        signal.TrySetResult(true);
     }
 
     internal void CompleteAdding()
     {
-        IsCompleted = true;
+        TaskCompletionSource<bool> signal;
+
+        lock (_gate)
+        {
+            if (_isCompleted)
+                return;
+
+            _isCompleted = true;
+            signal = _changed;
+            _changed = CreateSignal();
+        }
+
+        signal.TrySetResult(true);
     }
 
-    IEnumerator IEnumerable.GetEnumerator()
+    private async IAsyncEnumerable<T> GetCollectionAsync(
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        return GetEnumerator();
+        while (true)
+        {
+            if (_collection.TryDequeue(out T? item))
+            {
+                yield return item;
+                continue;
+            }
+
+            Task waitTask;
+            bool completed;
+
+            lock (_gate)
+            {
+                completed = _collection.IsEmpty && _isCompleted;
+                waitTask = _changed.Task;
+            }
+
+            if (completed)
+                yield break;
+
+            await waitTask.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
     }
+
+    public IAsyncEnumerator<T> GetAsyncEnumerator(CancellationToken cancellationToken = default)
+        => GetCollectionAsync(cancellationToken).GetAsyncEnumerator(cancellationToken);
+
+    public IEnumerator<T> GetEnumerator()
+        => _collection.ToArray().AsEnumerable().GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    private static TaskCompletionSource<bool> CreateSignal()
+        => new(TaskCreationOptions.RunContinuationsAsynchronously);
 }
