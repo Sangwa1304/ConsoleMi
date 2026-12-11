@@ -27,11 +27,7 @@
                     PreviewMouseLeftButtonDown="SearchBar_PreviewMouseLeftButtonDown">
                 <Border.ContextMenu>
                     <ContextMenu Padding="6">
-                        <MenuItem Header="Réduire"
-                                  Click="MinimizeMenuItem_Click"
-                                  Padding="14,8"/>
-                        <Separator Margin="6,4"/>
-                        <MenuItem Header="Fermer"
+<MenuItem Header="Fermer"
                                   Click="CloseMenuItem_Click"
                                   Padding="14,8"/>
                     </ContextMenu>
