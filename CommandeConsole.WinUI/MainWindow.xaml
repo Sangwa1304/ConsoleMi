@@ -2,427 +2,174 @@
     x:Class="CommandeConsole.WinUI.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    mc:Ignorable="d"
-    Title="CommandeConsole">
+    Title="Recherche locale">
 
-    <Window.SystemBackdrop>
-        <MicaBackdrop />
-    </Window.SystemBackdrop>
-
-    <Grid x:Name="RootGrid">
+    <Grid x:Name="RootGrid" Background="Transparent">
         <Grid.Resources>
             <ResourceDictionary>
                 <ResourceDictionary.ThemeDictionaries>
                     <ResourceDictionary x:Key="Light">
-                        <SolidColorBrush x:Key="AppAccentBrush" Color="#4169E1" />
-                        <SolidColorBrush x:Key="AppAccentForegroundBrush" Color="#FFFFFF" />
-                        <SolidColorBrush x:Key="AppPanelBrush" Color="#F5F7FB" />
-                        <SolidColorBrush x:Key="AppCardBrush" Color="#FFFFFF" />
-                        <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#D8DEE9" />
-                        <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#E3E8F0" />
+                        <SolidColorBrush x:Key="WindowSurfaceBrush" Color="#FFFFFFFF" />
+                        <SolidColorBrush x:Key="WindowBorderBrush" Color="#FFE7EAF0" />
+                        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FF202938" />
+                        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#FF929BAA" />
+                        <SolidColorBrush x:Key="PathTextBrush" Color="#FF1A73E8" />
+                        <SolidColorBrush x:Key="HoverBrush" Color="#FFF5F7FA" />
+                        <SolidColorBrush x:Key="IconBrush" Color="#FF687386" />
+                        <SolidColorBrush x:Key="InputCaretBrush" Color="#FF52647D" />
                     </ResourceDictionary>
-
                     <ResourceDictionary x:Key="Dark">
-                        <SolidColorBrush x:Key="AppAccentBrush" Color="#8AA4FF" />
-                        <SolidColorBrush x:Key="AppAccentForegroundBrush" Color="#111318" />
-                        <SolidColorBrush x:Key="AppPanelBrush" Color="#20232B" />
-                        <SolidColorBrush x:Key="AppCardBrush" Color="#272B35" />
-                        <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#3A414D" />
-                        <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#343B47" />
+                        <SolidColorBrush x:Key="WindowSurfaceBrush" Color="#FF20232B" />
+                        <SolidColorBrush x:Key="WindowBorderBrush" Color="#FF3A414D" />
+                        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FFF0F2F6" />
+                        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#FF9AA4B3" />
+                        <SolidColorBrush x:Key="PathTextBrush" Color="#FF8AAEFF" />
+                        <SolidColorBrush x:Key="HoverBrush" Color="#FF303642" />
+                        <SolidColorBrush x:Key="IconBrush" Color="#FFADB7C6" />
+                        <SolidColorBrush x:Key="InputCaretBrush" Color="#FFB8C7E5" />
                     </ResourceDictionary>
-
                     <ResourceDictionary x:Key="HighContrast">
-                        <SolidColorBrush x:Key="AppAccentBrush" Color="#1AEBFF" />
-                        <SolidColorBrush x:Key="AppAccentForegroundBrush" Color="#000000" />
-                        <SolidColorBrush x:Key="AppPanelBrush" Color="#000000" />
-                        <SolidColorBrush x:Key="AppCardBrush" Color="#000000" />
-                        <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#FFFFFF" />
-                        <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="WindowSurfaceBrush" Color="#FF000000" />
+                        <SolidColorBrush x:Key="WindowBorderBrush" Color="#FFFFFFFF" />
+                        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FFFFFFFF" />
+                        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#FFFFFFFF" />
+                        <SolidColorBrush x:Key="PathTextBrush" Color="#FF1AEBFF" />
+                        <SolidColorBrush x:Key="HoverBrush" Color="#FF202020" />
+                        <SolidColorBrush x:Key="IconBrush" Color="#FFFFFFFF" />
+                        <SolidColorBrush x:Key="InputCaretBrush" Color="#FFFFFFFF" />
                     </ResourceDictionary>
                 </ResourceDictionary.ThemeDictionaries>
             </ResourceDictionary>
         </Grid.Resources>
 
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="248" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-
-        <!-- Barre latérale gauche -->
-        <Border
-            Grid.Column="0"
-            Background="{ThemeResource AppPanelBrush}"
-            BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
-            BorderThickness="0,0,1,0">
-            <Grid Padding="22,28">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-
-                <!-- En-tête de marque -->
-                <StackPanel Grid.Row="0" Spacing="5">
-                    <StackPanel Orientation="Horizontal" Spacing="11">
-                        <Border
-                            Width="38"
-                            Height="38"
-                            CornerRadius="12"
-                            Background="{ThemeResource AppAccentBrush}">
-                            <FontIcon
-                                Glyph="&#xE8B7;"
-                                FontSize="19"
-                                Foreground="{ThemeResource AppAccentForegroundBrush}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center" />
-                        </Border>
-                        <StackPanel VerticalAlignment="Center" Spacing="1">
-                            <TextBlock Text="CommandeConsole" FontSize="16" FontWeight="SemiBold" />
-                            <TextBlock
-                                Text="RECHERCHE DE FICHIERS"
-                                FontSize="9"
-                                CharacterSpacing="90"
-                                Opacity="0.6" />
-                        </StackPanel>
-                    </StackPanel>
-                </StackPanel>
-
-                <!-- Navigation -->
-                <StackPanel Grid.Row="1" Margin="0,42,0,0" Spacing="8">
-                    <TextBlock
-                        Text="ESPACE DE TRAVAIL"
-                        FontSize="10"
-                        CharacterSpacing="110"
-                        Opacity="0.55"
-                        Margin="10,0,0,8" />
-
-                    <Button
-                        x:Name="SearchNavButton"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Left"
-                        Background="{ThemeResource AppAccentBrush}"
-                        Foreground="{ThemeResource AppAccentForegroundBrush}"
-                        CornerRadius="9"
-                        Padding="12,10">
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <FontIcon Glyph="&#xE721;" FontSize="16" />
-                            <TextBlock Text="Recherche" FontWeight="SemiBold" />
-                        </StackPanel>
-                    </Button>
-
-                    <Button
-                        x:Name="HistoryNavButton"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Left"
-                        Background="Transparent"
-                        Padding="12,10"
-                        CornerRadius="9"
-                        IsEnabled="False">
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <FontIcon Glyph="&#xE9D9;" FontSize="16" />
-                            <TextBlock Text="Historique" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-
-                <!-- Apparence et version -->
-                <StackPanel Grid.Row="2" Spacing="10">
-                    <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
-                    <TextBlock
-                        Text="APPARENCE"
-                        FontSize="10"
-                        CharacterSpacing="110"
-                        Opacity="0.55"
-                        Margin="10,4,0,0" />
-                    <ComboBox
-                        x:Name="ThemeSelector"
-                        SelectedIndex="0"
-                        HorizontalAlignment="Stretch"
-                        AutomationProperties.Name="Sélecteur de thème"
-                        SelectionChanged="ThemeSelector_SelectionChanged">
-                        <ComboBoxItem Content="Clair" Tag="Light" />
-                        <ComboBoxItem Content="Sombre" Tag="Dark" />
-                    </ComboBox>
-                    <TextBlock
-                        Text="CommandeConsole · Preview"
-                        FontSize="11"
-                        Opacity="0.5"
-                        Margin="10,4,0,0" />
-                </StackPanel>
-            </Grid>
-        </Border>
-
-        <!-- Zone principale -->
-        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <Grid Padding="42,34,42,40" MaxWidth="1120" HorizontalAlignment="Left">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-
-                <!-- Titre et statut moteur -->
-                <Grid Grid.Row="0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel Grid.Column="0" Spacing="5" Margin="0,0,16,0">
-                        <TextBlock Text="Centre de recherche" FontSize="29" FontWeight="SemiBold" />
-                        <TextBlock
-                            Text="Retrouvez rapidement vos fichiers, où qu'ils se trouvent."
-                            Opacity="0.65"
-                            FontSize="14"
-                            TextWrapping="Wrap" />
-                    </StackPanel>
-
-                    <Border
-                        Grid.Column="1"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Top"
-                        CornerRadius="20"
-                        Padding="12,7"
-                        Background="{ThemeResource AppPanelBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1">
-                        <StackPanel Orientation="Horizontal" Spacing="7">
-                            <Ellipse Width="7" Height="7" Fill="#28B779" />
-                            <TextBlock x:Name="EngineStatusText" Text="Moteur local connecté" FontSize="12" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
-
-                <!-- Carte de recherche -->
+        <Grid Margin="12">
+            <StackPanel>
                 <Border
-                    Grid.Row="1"
-                    Margin="0,30,0,0"
-                    Padding="22"
-                    CornerRadius="16"
-                    Background="{ThemeResource AppCardBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1">
-                    <StackPanel Spacing="16">
-                        <TextBlock Text="Que recherchez-vous ?" FontSize="16" FontWeight="SemiBold" />
+                    x:Name="SearchBar"
+                    Height="72"
+                    Background="{ThemeResource WindowSurfaceBrush}"
+                    BorderBrush="{ThemeResource WindowBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="26"
+                    Padding="24,0">
+                    <Border.ContextFlyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem Text="Réduire" Click="MinimizeMenuItem_Click" />
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem Text="Fermer" Click="CloseMenuItem_Click" />
+                        </MenuFlyout>
+                    </Border.ContextFlyout>
 
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="30" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="92" />
+                            <ColumnDefinition Width="30" />
+                        </Grid.ColumnDefinitions>
 
-                            <TextBox
-                                x:Name="SearchBox"
-                                Grid.Column="0"
-                                PlaceholderText="Nom ou partie du nom du fichier…"
-                                Height="48"
-                                FontSize="15"
-                                VerticalContentAlignment="Center"
-                                AutomationProperties.Name="Terme de recherche"
-                                KeyDown="SearchBox_KeyDown" />
-
-                            <Button
-                                x:Name="SearchButton"
-                                Grid.Column="2"
-                                Content="Lancer la recherche"
-                                Height="48"
-                                Padding="20,0"
-                                Background="{ThemeResource AppAccentBrush}"
-                                Foreground="{ThemeResource AppAccentForegroundBrush}"
-                                CornerRadius="9"
-                                AutomationProperties.Name="Lancer la recherche"
-                                Click="SearchButton_Click" />
-                        </Grid>
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="18" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="18" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0" Spacing="5">
-                                <TextBlock Text="EMPLACEMENT" FontSize="10" CharacterSpacing="90" Opacity="0.6" />
-                                <TextBlock x:Name="LocationText" Text="Dossier utilisateur" FontSize="13" TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="2" Spacing="5">
-                                <TextBlock Text="EXTENSIONS" FontSize="10" CharacterSpacing="90" Opacity="0.6" />
-                                <TextBlock x:Name="ExtensionsText" Text="Tous les formats" FontSize="13" TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="4" Spacing="5">
-                                <TextBlock Text="TAILLE" FontSize="10" CharacterSpacing="90" Opacity="0.6" />
-                                <TextBlock x:Name="SizeFilterText" Text="Sans limite" FontSize="13" TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
-                </Border>
-
-                <!-- Indicateurs (KPIs) -->
-                <Grid Grid.Row="2" Margin="0,26,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="12" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="12" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-
-                    <Border
-                        Grid.Column="0"
-                        Padding="17"
-                        CornerRadius="13"
-                        Background="{ThemeResource AppCardBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1">
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="FICHIERS TROUVÉS" FontSize="10" CharacterSpacing="80" Opacity="0.6" />
-                            <TextBlock x:Name="ResultCountText" Text="0" FontSize="25" FontWeight="SemiBold" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border
-                        Grid.Column="2"
-                        Padding="17"
-                        CornerRadius="13"
-                        Background="{ThemeResource AppCardBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1">
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="DURÉE" FontSize="10" CharacterSpacing="80" Opacity="0.6" />
-                            <TextBlock x:Name="DurationText" Text="00:00,000" FontSize="25" FontWeight="SemiBold" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border
-                        Grid.Column="4"
-                        Padding="17"
-                        CornerRadius="13"
-                        Background="{ThemeResource AppCardBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1">
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="ÉTAT" FontSize="10" CharacterSpacing="80" Opacity="0.6" />
-                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <ProgressRing
-                                    x:Name="LoadingIndicator"
-                                    Width="18"
-                                    Height="18"
-                                    IsActive="False"
-                                    Visibility="Collapsed" />
-                                <TextBlock x:Name="StatusText" Text="En attente" FontSize="19" FontWeight="SemiBold" />
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-                </Grid>
-
-                <!-- En-tête de la section résultats -->
-                <Grid Grid.Row="3" Margin="0,30,0,12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="Résultats" FontSize="19" FontWeight="SemiBold" />
-                    <TextBlock
-                        x:Name="ResultsHintText"
-                        Grid.Column="1"
-                        Text="Les fichiers correspondants apparaîtront ici"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Center"
-                        FontSize="12"
-                        Opacity="0.55"
-                        TextTrimming="CharacterEllipsis" />
-                </Grid>
-
-                <!-- Zone des résultats / état vide -->
-                <Border
-                    Grid.Row="4"
-                    MinHeight="250"
-                    CornerRadius="14"
-                    Background="{ThemeResource AppCardBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1">
-                    <Grid x:Name="EmptyState" Padding="18">
-                        <StackPanel
-                            x:Name="EmptyMessage"
-                            HorizontalAlignment="Center"
+                        <FontIcon
+                            Grid.Column="0"
+                            Glyph="&#xE721;"
+                            FontSize="19"
+                            Foreground="{ThemeResource IconBrush}"
                             VerticalAlignment="Center"
-                            Spacing="10"
-                            MaxWidth="390">
-                            <FontIcon
-                                x:Name="EmptyIcon"
-                                Glyph="&#xE721;"
-                                FontSize="34"
-                                Opacity="0.35"
-                                HorizontalAlignment="Center" />
-                            <TextBlock
-                                x:Name="EmptyTitle"
-                                Text="Votre espace est prêt"
-                                FontSize="17"
-                                FontWeight="SemiBold"
-                                HorizontalAlignment="Center" />
-                            <TextBlock
-                                x:Name="EmptyDescription"
-                                Text="Saisissez un nom de fichier pour lancer une recherche dans votre dossier utilisateur."
-                                TextWrapping="Wrap"
-                                TextAlignment="Center"
-                                Opacity="0.6"
-                                FontSize="13" />
-                        </StackPanel>
+                            HorizontalAlignment="Left" />
 
-                        <ListView
-                            x:Name="ResultsList"
+                        <Grid Grid.Column="1">
+                            <TextBox
+                                x:Name="SearchInput"
+                                FontFamily="Segoe UI"
+                                FontSize="17"
+                                Foreground="{ThemeResource PrimaryTextBrush}"
+                                CaretBrush="{ThemeResource InputCaretBrush}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                VerticalContentAlignment="Center"
+                                Padding="8,12"
+                                PlaceholderText="Rechercher sur cet appareil…"
+                                KeyDown="SearchInput_KeyDown" />
+                        </Grid>
+
+                        <ComboBox
+                            x:Name="ThemeSelector"
+                            Grid.Column="2"
+                            Width="88"
+                            Height="34"
+                            Padding="5,0"
+                            VerticalAlignment="Center"
+                            SelectedIndex="0"
+                            AutomationProperties.Name="Thème"
+                            SelectionChanged="ThemeSelector_SelectionChanged">
+                            <ComboBoxItem Content="Clair" />
+                            <ComboBoxItem Content="Sombre" />
+                        </ComboBox>
+
+                        <ProgressRing
+                            x:Name="LoadingIndicator"
+                            Grid.Column="3"
+                            Width="21"
+                            Height="21"
+                            IsActive="False"
                             Visibility="Collapsed"
-                            SelectionMode="Single"
-                            IsItemClickEnabled="False"
-                            AutomationProperties.Name="Liste des fichiers trouvés">
-                            <ListView.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Padding="10,8">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="34" />
-                                            <ColumnDefinition Width="12" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Border
-                                            Grid.Column="0"
-                                            Width="34"
-                                            Height="34"
-                                            CornerRadius="9"
-                                            Background="{ThemeResource AppPanelBrush}">
-                                            <FontIcon
-                                                Glyph="&#xE8A5;"
-                                                FontSize="16"
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"
-                                                Opacity="0.75" />
-                                        </Border>
-                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="3">
-                                            <TextBlock
-                                                Text="{Binding FileName}"
-                                                FontWeight="SemiBold"
-                                                TextTrimming="CharacterEllipsis" />
-                                            <TextBlock
-                                                Text="{Binding FullPath}"
-                                                FontSize="11"
-                                                Opacity="0.58"
-                                                TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                    </Grid>
-                                </DataTemplate>
-                            </ListView.ItemTemplate>
-                        </ListView>
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center" />
                     </Grid>
                 </Border>
-            </Grid>
-        </ScrollViewer>
+
+                <Border
+                    x:Name="ResultsPanel"
+                    Height="0"
+                    Margin="0,8,0,0"
+                    Background="{ThemeResource WindowSurfaceBrush}"
+                    BorderBrush="{ThemeResource WindowBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="22"
+                    Opacity="0"
+                    Visibility="Collapsed"
+                    ClipToBounds="True">
+                    <ListView
+                        x:Name="ResultsList"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Padding="8,6"
+                        SelectionMode="None"
+                        ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                        ScrollViewer.VerticalScrollMode="Enabled"
+                        IsItemClickEnabled="False">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="Padding" Value="12,9" />
+                                <Setter Property="Margin" Value="0,1" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="BorderThickness" Value="0" />
+                                <Setter Property="MinHeight" Value="64" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Spacing="3">
+                                    <TextBlock
+                                        Text="{Binding FileName}"
+                                        FontFamily="Segoe UI"
+                                        FontSize="16"
+                                        FontWeight="SemiBold"
+                                        Foreground="{ThemeResource PrimaryTextBrush}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        Text="{Binding FullPath}"
+                                        FontFamily="Segoe UI"
+                                        FontSize="12"
+                                        Foreground="{ThemeResource PathTextBrush}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Border>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>
