@@ -37,8 +37,8 @@ internal static class ThemeSettings
         try
         {
             return File.Exists(SettingsPath) &&
-                   File.ReadAllText(SettingsPath).Trim().Equals("dark", StringComparison.OrdinalIgnoreCase)
-                ? ElementTheme.Dark
+                   File.ReadAllText(SettingsPath).Trim().Equals("light", StringComparison.OrdinalIgnoreCase)
+                ? ElementTheme.Light
                 : ElementTheme.Dark;
         }
         catch
