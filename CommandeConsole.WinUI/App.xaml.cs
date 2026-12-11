@@ -6,18 +6,14 @@ namespace CommandeConsole.WinUI;
 public partial class App : Application
 {
     private Window? _window;
-    internal static ElementTheme StartupTheme { get; private set; } = ElementTheme.Default;
+    internal static ElementTheme StartupTheme { get; private set; } = ElementTheme.Light;
 
     public App()
     {
         StartupTheme = ThemeSettings.Load();
-        RequestedTheme = StartupTheme switch
-        {
-            ElementTheme.Light => ApplicationTheme.Light,
-            ElementTheme.Dark => ApplicationTheme.Dark,
-            _ => ApplicationTheme.Light
-        };
-
+        RequestedTheme = StartupTheme == ElementTheme.Dark
+            ? ApplicationTheme.Dark
+            : ApplicationTheme.Light;
         InitializeComponent();
     }
 
@@ -38,17 +34,14 @@ internal static class ThemeSettings
     {
         try
         {
-            if (!File.Exists(SettingsPath)) return ElementTheme.Default;
-            return File.ReadAllText(SettingsPath).Trim().ToLowerInvariant() switch
-            {
-                "light" => ElementTheme.Light,
-                "dark" => ElementTheme.Dark,
-                _ => ElementTheme.Default
-            };
+            return File.Exists(SettingsPath) &&
+                   File.ReadAllText(SettingsPath).Trim().Equals("dark", StringComparison.OrdinalIgnoreCase)
+                ? ElementTheme.Dark
+                : ElementTheme.Light;
         }
         catch
         {
-            return ElementTheme.Default;
+            return ElementTheme.Light;
         }
     }
 
@@ -57,12 +50,7 @@ internal static class ThemeSettings
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
-            File.WriteAllText(SettingsPath, theme switch
-            {
-                ElementTheme.Light => "light",
-                ElementTheme.Dark => "dark",
-                _ => "system"
-            });
+            File.WriteAllText(SettingsPath, theme == ElementTheme.Dark ? "dark" : "light");
         }
         catch
         {
