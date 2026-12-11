@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using CommandMiCorp;
 using CommandMiCorp.Commands;
@@ -13,8 +14,25 @@ public static class Program
     public static event Action<string, string>? SearchResultFound;
     public static event Action<string>? SearchCompleted;
 
+    private static async Task<long> ConsumeResultsAsync(
+        string query,
+        IAsyncEnumerable<string> results)
+    {
+        long count = 0;
+
+        await foreach (string file in results)
+        {
+            Console.WriteLine(file);
+            SearchResultFound?.Invoke(query, file);
+            count++;
+        }
+
+        return count;
+    }
+
     /// <summary>
-    /// Lance une recherche. Les résultats sont affichés dans CMD et transmis à l'interface.
+    /// Lance une recherche et consomme les flux asynchrones au fur et à mesure.
+    /// Les résultats sont affichés dans CMD et transmis à l'interface.
     /// </summary>
     public static async Task<bool> StartSearchAsync(string query)
     {
@@ -28,7 +46,7 @@ public static class Program
         try
         {
             string path = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            long resultCount = 0;
+            var consumers = new ConcurrentBag<Task<long>>();
             var stopwatch = Stopwatch.StartNew();
 
             Console.WriteLine();
@@ -39,18 +57,17 @@ public static class Program
             // Une instance neuve par recherche, car ResearchCommand conserve son état interne.
             var command = new ResearchCommand();
 
+            // Chaque worker fournit son flux asynchrone. On le consomme immédiatement
+            // afin que les fichiers remontent dans l'interface au fil de la recherche.
             await command.StartSearch(
                 path,
                 query,
-                file =>
-                {
-                    Console.WriteLine(file);
-                    Interlocked.Increment(ref resultCount);
-                    SearchResultFound?.Invoke(query, file);
-                    return Task.CompletedTask;
-                },
+                results => consumers.Add(ConsumeResultsAsync(query, results)),
                 new FilterReach(null),
                 5);
+
+            long[] workerCounts = await Task.WhenAll(consumers);
+            long resultCount = workerCounts.Sum();
 
             stopwatch.Stop();
 
