@@ -22,12 +22,18 @@ public static class Program
 
         await foreach (string file in results.ConfigureAwait(false))
         {
-            Console.WriteLine(file);
-            SearchResultFound?.Invoke(query, file);
+            
+            _=InformeFast(query, file);
             count++;
         }
 
         return count;
+    }
+
+    private async static Task InformeFast(string query, string file)
+    {
+        Console.WriteLine(file);
+        SearchResultFound?.Invoke(query, file);
     }
 
     /// <summary>
