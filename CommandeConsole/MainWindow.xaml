@@ -4,6 +4,8 @@
         Title="Recherche locale"
         Width="720"
         Height="96"
+        MinWidth="360"
+        MaxWidth="760"
         WindowStyle="None"
         ResizeMode="NoResize"
         AllowsTransparency="True"
@@ -11,11 +13,28 @@
         WindowStartupLocation="CenterScreen"
         ShowInTaskbar="True">
     <Grid Margin="12">
-        <Border Background="#FFFFFF"
+        <Border x:Name="SearchBar"
+                Background="#FFFFFF"
                 BorderBrush="#E7EAF0"
                 BorderThickness="1"
-                CornerRadius="22"
-                Padding="24,0">
+                CornerRadius="26"
+                Padding="24,0"
+                PreviewMouseLeftButtonDown="SearchBar_PreviewMouseLeftButtonDown">
+            <Border.ContextMenu>
+                <ContextMenu Background="#FFFFFF"
+                             BorderBrush="#E5E9F0"
+                             BorderThickness="1"
+                             Padding="6">
+                    <MenuItem Header="Réduire"
+                              Click="MinimizeMenuItem_Click"
+                              Padding="14,8"/>
+                    <Separator Margin="6,4"/>
+                    <MenuItem Header="Fermer"
+                              Click="CloseMenuItem_Click"
+                              Padding="14,8"/>
+                </ContextMenu>
+            </Border.ContextMenu>
+
             <Border.Effect>
                 <DropShadowEffect BlurRadius="24"
                                   ShadowDepth="5"
