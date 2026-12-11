@@ -10,7 +10,7 @@ public static class Program
 
     public static bool IsSearching => Volatile.Read(ref _isSearching) == 1;
 
-    public static event Action<string>? SearchResultFound;
+    public static event Action<string, string>? SearchResultFound;
 
     /// <summary>
     /// Lance une recherche. Les résultats sont affichés dans CMD et transmis à l'interface.
@@ -44,7 +44,7 @@ public static class Program
                 {
                     Console.WriteLine(file);
                     Interlocked.Increment(ref resultCount);
-                    SearchResultFound?.Invoke(file);
+                    SearchResultFound?.Invoke(query, file);
                     return Task.CompletedTask;
                 },
                 new FilterReach(null),
