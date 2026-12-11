@@ -11,12 +11,7 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         RootGrid.RequestedTheme = App.StartupTheme;
-        ThemeSelector.SelectedIndex = App.StartupTheme switch
-        {
-            ElementTheme.Light => 1,
-            ElementTheme.Dark => 2,
-            _ => 0
-        };
+        ThemeSelector.SelectedIndex = App.StartupTheme == ElementTheme.Dark ? 1 : 0;
         LocationText.Text = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
     }
 
@@ -24,17 +19,14 @@ public sealed partial class MainWindow : Window
     {
         if (RootGrid is null || ThemeSelector.SelectedIndex < 0) return;
 
-        RootGrid.RequestedTheme = ThemeSelector.SelectedIndex switch
-        {
-            1 => ElementTheme.Light,
-            2 => ElementTheme.Dark,
-            _ => ElementTheme.Default
-        };
-
+        RootGrid.RequestedTheme = ThemeSelector.SelectedIndex == 1
+            ? ElementTheme.Dark
+            : ElementTheme.Light;
         ThemeSettings.Save(RootGrid.RequestedTheme);
     }
 
     private void SearchButton_Click(object sender, RoutedEventArgs e) => BeginSearch();
+
     private void SearchBox_KeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key == VirtualKey.Enter)
