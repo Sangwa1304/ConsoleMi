@@ -16,6 +16,7 @@ public partial class MainWindow : Window
     private const double ResultItemHeight = 64;
     private const double ResultsPanelPadding = 16;
     private const double CollapsedWindowHeight = 96;
+    private const double CompactWindowSize = 88;
     private const int ToggleHotKeyId = 0xB001;
     private const int WmHotKey = 0x0312;
     private const uint ModControl = 0x0002;
@@ -25,6 +26,9 @@ public partial class MainWindow : Window
 
     private HwndSource? _windowSource;
     private bool _hotKeyRegistered;
+    private bool _isCompact;
+    private double _expandedWidth;
+    private double _expandedHeight;
 
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -46,10 +50,13 @@ public partial class MainWindow : Window
         DataContext = this;
 
         Width = Math.Min(760, Math.Max(360, SystemParameters.WorkArea.Width * 0.58));
+        _expandedWidth = Width;
+        _expandedHeight = Height;
         Program.SearchResultFound += OnSearchResultFound;
         Program.SearchCompleted += OnSearchCompleted;
 
         SourceInitialized += MainWindow_SourceInitialized;
+        Deactivated += Window_Deactivated;
         Loaded += (_, _) =>
         {
             // La fenêtre reste visible au lancement : le raccourci sert ensuite
@@ -95,14 +102,49 @@ public partial class MainWindow : Window
 
     private void ToggleWindowVisibility()
     {
-        if (IsVisible && WindowState != WindowState.Minimized)
-        {
-            Hide();
-            return;
-        }
+        if (_isCompact)
+            RestoreExpandedMode();
+        else
+            EnterCompactMode();
+    }
 
-        WindowState = WindowState.Normal;
-        Show();
+    private void Window_Deactivated(object? sender, EventArgs e)
+    {
+        EnterCompactMode();
+    }
+
+    private void EnterCompactMode()
+    {
+        if (_isCompact)
+            return;
+
+        _expandedWidth = Width;
+        _expandedHeight = Height;
+
+        _isCompact = true;
+        WindowContent.Visibility = Visibility.Collapsed;
+        CompactBubble.Visibility = Visibility.Visible;
+
+        Left += (_expandedWidth - CompactWindowSize) / 2;
+        Top += (_expandedHeight - CompactWindowSize) / 2;
+        Width = CompactWindowSize;
+        Height = CompactWindowSize;
+    }
+
+    private void RestoreExpandedMode()
+    {
+        if (!_isCompact)
+            return;
+
+        Left -= (_expandedWidth - CompactWindowSize) / 2;
+        Top -= (_expandedHeight - CompactWindowSize) / 2;
+        Width = _expandedWidth;
+        Height = _expandedHeight;
+
+        CompactBubble.Visibility = Visibility.Collapsed;
+        WindowContent.Visibility = Visibility.Visible;
+        _isCompact = false;
+
         Activate();
         SearchInput.Focus();
         Keyboard.Focus(SearchInput);
@@ -114,7 +156,26 @@ public partial class MainWindow : Window
             return;
 
         e.Handled = true;
-        Hide();
+        EnterCompactMode();
+    }
+
+    private void CompactBubble_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ClickCount >= 2)
+        {
+            e.Handled = true;
+            RestoreExpandedMode();
+            return;
+        }
+
+        try
+        {
+            DragMove();
+        }
+        catch (InvalidOperationException)
+        {
+            // Le déplacement peut être interrompu avant le relâchement du bouton.
+        }
     }
 
     private void SearchBar_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -134,7 +195,7 @@ public partial class MainWindow : Window
 
     private void MinimizeMenuItem_Click(object sender, RoutedEventArgs e)
     {
-        WindowState = WindowState.Minimized;
+        EnterCompactMode();
     }
 
     private void CloseMenuItem_Click(object sender, RoutedEventArgs e)
