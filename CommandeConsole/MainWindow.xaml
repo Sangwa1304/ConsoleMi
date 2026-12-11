@@ -18,7 +18,7 @@
             <Border x:Name="SearchBar"
                     Height="72"
                     Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="26"
                     Padding="24,0"
