@@ -94,20 +94,27 @@
                                    IsHitTestVisible="False"/>
                     </Grid>
 
-                    <TextBlock x:Name="LoadingIndicator"
-                               Grid.Column="2"
-                               Text="&#xE895;"
-                               FontFamily="Segoe MDL2 Assets"
-                               FontSize="20"
-                               Foreground="#687386"
-                               VerticalAlignment="Center"
-                               HorizontalAlignment="Center"
-                               Visibility="Collapsed"
-                               RenderTransformOrigin="0.5,0.5">
-                        <TextBlock.RenderTransform>
+                    <Viewbox x:Name="LoadingIndicator"
+                             Grid.Column="2"
+                             Width="22"
+                             Height="22"
+                             VerticalAlignment="Center"
+                             HorizontalAlignment="Center"
+                             Visibility="Collapsed"
+                             RenderTransformOrigin="0.5,0.5">
+                        <Viewbox.RenderTransform>
                             <RotateTransform x:Name="LoadingRotation" Angle="0"/>
-                        </TextBlock.RenderTransform>
-                    </TextBlock>
+                        </Viewbox.RenderTransform>
+                        <Canvas Width="24" Height="24">
+                            <Path Data="M 18.5,8.5 A 7.5,7.5 0 0 0 5.2,10.2 M 5.2,10.2 L 5,5.5 M 5.2,10.2 L 9.8,10.2 M 5.5,15.5 A 7.5,7.5 0 0 0 18.8,13.8 M 18.8,13.8 L 19,18.5 M 18.8,13.8 L 14.2,13.8"
+                                  Stroke="#687386"
+                                  StrokeThickness="2"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  Fill="Transparent"/>
+                        </Canvas>
+                    </Viewbox>
                 </Grid>
             </Border>
 
