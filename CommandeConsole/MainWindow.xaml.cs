@@ -16,6 +16,8 @@ public partial class MainWindow : Window
     public ObservableCollection<SearchResultItem> SearchResults { get; } = [];
 
     private bool _resultsPanelExpanded;
+    private bool _showResultsForSubmittedQuery;
+    private string? _submittedQuery;
 
     public MainWindow()
     {
@@ -59,12 +61,33 @@ public partial class MainWindow : Window
         Placeholder.Visibility = string.IsNullOrEmpty(SearchInput.Text)
             ? Visibility.Visible
             : Visibility.Collapsed;
+
+        // Dès que le texte diffère de la dernière requête validée, ses résultats
+        // deviennent obsolètes. La recherche ne repartira qu'au prochain Enter.
+        if (!string.Equals(SearchInput.Text.Trim(), _submittedQuery, StringComparison.Ordinal))
+        {
+            _showResultsForSubmittedQuery = false;
+
+            if (SearchResults.Count > 0 || _resultsPanelExpanded)
+            {
+                SearchResults.Clear();
+                CollapseResultsPanel();
+            }
+        }
     }
 
-    private void OnSearchResultFound(string fullPath)
+    private void OnSearchResultFound(string query, string fullPath)
     {
         Dispatcher.Invoke(() =>
         {
+            // Ignore les résultats d'une ancienne recherche si l'utilisateur a
+            // modifié le texte ou validé une autre requête entre-temps.
+            if (!_showResultsForSubmittedQuery ||
+                !string.Equals(query, _submittedQuery, StringComparison.Ordinal))
+            {
+                return;
+            }
+
             SearchResults.Add(new SearchResultItem(
                 Path.GetFileName(fullPath),
                 fullPath));
@@ -118,8 +141,9 @@ public partial class MainWindow : Window
         if (string.IsNullOrWhiteSpace(query))
             return;
 
-        SearchInput.Clear();
-        SearchInput.Focus();
+        // Le texte reste dans la barre. Enter valide cette version de la requête.
+        _submittedQuery = query;
+        _showResultsForSubmittedQuery = true;
 
         SearchResults.Clear();
         CollapseResultsPanel();
