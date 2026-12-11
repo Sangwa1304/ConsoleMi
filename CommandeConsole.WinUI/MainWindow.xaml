@@ -7,7 +7,7 @@
         <MicaBackdrop />
     </Window.SystemBackdrop>
 
-    <Grid x:Name="RootGrid" RequestedTheme="Default">
+    <Grid x:Name="RootGrid" RequestedTheme="Light">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="248" />
             <ColumnDefinition Width="*" />
@@ -23,34 +23,25 @@
 
                 <StackPanel Spacing="5">
                     <StackPanel Orientation="Horizontal" Spacing="11">
-                        <Border Width="38" Height="38" CornerRadius="12"
-                                Background="{ThemeResource AppAccentBrush}">
-                            <FontIcon Glyph="&#xE8B7;" FontSize="19"
-                                      Foreground="White" HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
+                        <Border Width="38" Height="38" CornerRadius="12" Background="{ThemeResource AppAccentBrush}">
+                            <FontIcon Glyph="&#xE8B7;" FontSize="19" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel VerticalAlignment="Center" Spacing="1">
-                            <TextBlock Text="CommandeConsole" FontSize="16"
-                                       FontWeight="SemiBold" />
-                            <TextBlock Text="RECHERCHE DE FICHIERS" FontSize="9"
-                                       CharacterSpacing="90" Opacity="0.58" />
+                            <TextBlock Text="CommandeConsole" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="RECHERCHE DE FICHIERS" FontSize="9" CharacterSpacing="90" Opacity="0.58" />
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
 
                 <StackPanel Grid.Row="1" Margin="0,42,0,0" Spacing="8">
-                    <TextBlock Text="ESPACE DE TRAVAIL" FontSize="10"
-                               CharacterSpacing="110" Opacity="0.55" Margin="10,0,0,8" />
-                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                            Background="{ThemeResource AppAccentBrush}" Foreground="White"
-                            CornerRadius="9" Padding="12,10">
+                    <TextBlock Text="ESPACE DE TRAVAIL" FontSize="10" CharacterSpacing="110" Opacity="0.55" Margin="10,0,0,8" />
+                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="{ThemeResource AppAccentBrush}" Foreground="White" CornerRadius="9" Padding="12,10">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <FontIcon Glyph="&#xE721;" />
                             <TextBlock Text="Recherche" FontWeight="SemiBold" />
                         </StackPanel>
                     </Button>
-                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                            Background="Transparent" Padding="12,10" CornerRadius="9">
+                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" Padding="12,10" CornerRadius="9">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <FontIcon Glyph="&#xE9D9;" />
                             <TextBlock Text="Historique" />
@@ -60,23 +51,18 @@
 
                 <StackPanel Grid.Row="2" Spacing="10">
                     <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
-                    <TextBlock Text="APPARENCE" FontSize="10" CharacterSpacing="110"
-                               Opacity="0.55" Margin="10,4,0,0" />
-                    <ComboBox x:Name="ThemeSelector" SelectedIndex="0"
-                              HorizontalAlignment="Stretch" SelectionChanged="ThemeSelector_SelectionChanged">
-                        <ComboBoxItem Content="Système" />
+                    <TextBlock Text="APPARENCE" FontSize="10" CharacterSpacing="110" Opacity="0.55" Margin="10,4,0,0" />
+                    <ComboBox x:Name="ThemeSelector" SelectedIndex="0" HorizontalAlignment="Stretch" SelectionChanged="ThemeSelector_SelectionChanged">
                         <ComboBoxItem Content="Clair" />
                         <ComboBoxItem Content="Sombre" />
                     </ComboBox>
-                    <TextBlock Text="CommandeConsole · Preview" FontSize="11" Opacity="0.5"
-                               Margin="10,4,0,0" />
+                    <TextBlock Text="CommandeConsole · Preview" FontSize="11" Opacity="0.5" Margin="10,4,0,0" />
                 </StackPanel>
             </Grid>
         </Border>
 
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-            <Grid Padding="42,34,42,40" MaxWidth="1120"
-                  HorizontalAlignment="Left">
+            <Grid Padding="42,34,42,40" MaxWidth="1120" HorizontalAlignment="Left">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -87,14 +73,10 @@
 
                 <Grid>
                     <StackPanel Spacing="5">
-                        <TextBlock Text="Centre de recherche" FontSize="29"
-                                   FontWeight="SemiBold" />
-                        <TextBlock Text="Retrouvez rapidement vos fichiers, où qu’ils se cachent."
-                                   Opacity="0.65" FontSize="14" />
+                        <TextBlock Text="Centre de recherche" FontSize="29" FontWeight="SemiBold" />
+                        <TextBlock Text="Retrouvez rapidement vos fichiers, où qu’ils se cachent." Opacity="0.65" FontSize="14" />
                     </StackPanel>
-                    <Border HorizontalAlignment="Right" VerticalAlignment="Top"
-                            CornerRadius="20" Padding="12,7"
-                            Background="{ThemeResource AppPanelBrush}">
+                    <Border HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="20" Padding="12,7" Background="{ThemeResource AppPanelBrush}">
                         <StackPanel Orientation="Horizontal" Spacing="7">
                             <Ellipse Width="7" Height="7" Fill="#28B779" />
                             <TextBlock Text="Moteur prêt" FontSize="12" />
@@ -102,24 +84,16 @@
                     </Border>
                 </Grid>
 
-                <Border Grid.Row="1" Margin="0,30,0,0" Padding="22"
-                        CornerRadius="16" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Border Grid.Row="1" Margin="0,30,0,0" Padding="22" CornerRadius="16" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                     <StackPanel Spacing="16">
-                        <TextBlock Text="Que recherchez-vous ?" FontSize="16"
-                                   FontWeight="SemiBold" />
+                        <TextBlock Text="Que recherchez-vous ?" FontSize="16" FontWeight="SemiBold" />
                         <Grid ColumnSpacing="10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBox x:Name="SearchBox" PlaceholderText="Nom ou partie du nom du fichier…"
-                                     Height="48" FontSize="15" VerticalContentAlignment="Center"
-                                     KeyDown="SearchBox_KeyDown" />
-                            <Button Grid.Column="1" Content="Lancer la recherche"
-                                    Height="48" Padding="20,0"
-                                    Background="{ThemeResource AppAccentBrush}" Foreground="White"
-                                    CornerRadius="9" Click="SearchButton_Click" />
+                            <TextBox x:Name="SearchBox" PlaceholderText="Nom ou partie du nom du fichier…" Height="48" FontSize="15" VerticalContentAlignment="Center" KeyDown="SearchBox_KeyDown" />
+                            <Button Grid.Column="1" Content="Lancer la recherche" Height="48" Padding="20,0" Background="{ThemeResource AppAccentBrush}" Foreground="White" CornerRadius="9" Click="SearchButton_Click" />
                         </Grid>
                         <Grid ColumnSpacing="18">
                             <Grid.ColumnDefinitions>
@@ -149,25 +123,19 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Padding="17" CornerRadius="13"
-                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                    <Border Padding="17" CornerRadius="13" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                         <StackPanel Spacing="5">
                             <TextBlock Text="FICHIERS TROUVÉS" FontSize="10" CharacterSpacing="80" Opacity="0.6" />
                             <TextBlock x:Name="ResultCountText" Text="0" FontSize="25" FontWeight="SemiBold" />
                         </StackPanel>
                     </Border>
-                    <Border Grid.Column="1" Padding="17" CornerRadius="13"
-                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                    <Border Grid.Column="1" Padding="17" CornerRadius="13" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                         <StackPanel Spacing="5">
                             <TextBlock Text="DURÉE" FontSize="10" CharacterSpacing="80" Opacity="0.6" />
                             <TextBlock x:Name="DurationText" Text="00:00,000" FontSize="25" FontWeight="SemiBold" />
                         </StackPanel>
                     </Border>
-                    <Border Grid.Column="2" Padding="17" CornerRadius="13"
-                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                    <Border Grid.Column="2" Padding="17" CornerRadius="13" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                         <StackPanel Spacing="5">
                             <TextBlock Text="ÉTAT" FontSize="10" CharacterSpacing="80" Opacity="0.6" />
                             <TextBlock x:Name="StatusText" Text="En attente" FontSize="19" FontWeight="SemiBold" />
@@ -177,28 +145,18 @@
 
                 <Grid Grid.Row="3" Margin="0,30,0,12">
                     <TextBlock Text="Résultats" FontSize="19" FontWeight="SemiBold" />
-                    <TextBlock Text="Les fichiers correspondants apparaîtront ici"
-                               HorizontalAlignment="Right" VerticalAlignment="Center"
-                               FontSize="12" Opacity="0.55" />
+                    <TextBlock Text="Les fichiers correspondants apparaîtront ici" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12" Opacity="0.55" />
                 </Grid>
 
-                <Border Grid.Row="4" MinHeight="250" CornerRadius="14"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Border Grid.Row="4" MinHeight="250" CornerRadius="14" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                     <Grid x:Name="EmptyState" Padding="30">
-                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
-                                    Spacing="10" MaxWidth="360">
-                            <FontIcon Glyph="&#xE721;" FontSize="34" Opacity="0.35"
-                                      HorizontalAlignment="Center" />
-                            <TextBlock Text="Votre espace est prêt" FontSize="17"
-                                       FontWeight="SemiBold" HorizontalAlignment="Center" />
-                            <TextBlock Text="Saisissez un nom de fichier pour commencer une recherche. Les résultats détaillés seront affichés dans cette zone."
-                                       TextWrapping="Wrap" TextAlignment="Center" Opacity="0.6"
-                                       FontSize="13" />
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="360">
+                            <FontIcon Glyph="&#xE721;" FontSize="34" Opacity="0.35" HorizontalAlignment="Center" />
+                            <TextBlock Text="Votre espace est prêt" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <TextBlock Text="Saisissez un nom de fichier pour commencer une recherche. Les résultats détaillés seront affichés dans cette zone." TextWrapping="Wrap" TextAlignment="Center" Opacity="0.6" FontSize="13" />
                         </StackPanel>
                     </Grid>
-                    <ListView x:Name="ResultsList" Visibility="Collapsed"
-                              SelectionMode="Single" />
+                    <ListView x:Name="ResultsList" Visibility="Collapsed" SelectionMode="Single" />
                 </Border>
             </Grid>
         </ScrollViewer>
