@@ -1,4 +1,5 @@
 ﻿using CommandMiCorp;
+using CommandMiCorp.Commands;
 
 internal class Program
 {
@@ -18,16 +19,26 @@ internal class Program
             Console.WriteLine($"Recherche de {quest} dans {path} : ");
             var t = DateTime.Now;
             co = 0;
+            Console.WriteLine(DateTime.Now);
             await new ResearchCommand().StartSearch(path, quest, Show, new(null), 5);
+            await Task.WhenAll(Shower);
+            Shower = [];
+            Console.WriteLine(DateTime.Now);
             Console.WriteLine(t-DateTime.Now);
             Console.WriteLine(co);
         }
     }
-    
+    public static IEnumerable<Task> Shower = [];
     public async static Task Show(string f) {
-        co++; 
-        //Console.WriteLine(f);
-              }
+        Shower = Shower.Append(Taf(f));
+        }
+
+    private static async Task Taf(string f)
+    {
+        co++;
+        Console.WriteLine(f);
+    }
+
     public async static void ShowSync(IAsyncEnumerable<string> f)
     {
         await foreach(var p in f)

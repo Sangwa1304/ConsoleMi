@@ -2,20 +2,24 @@
 using static System.Net.WebRequestMethods;
 
 namespace CommandMiCorp.Commands;
-
+// cette classe connait une optimisation importante avec un record de :
+//un temps record de 00:00:00.7028860
+//et un resultat de 1106 fichiers trouver avec pour dossier d'origine C:/user/.../
 public class ResearchCommand 
 {
     readonly EnumerableSync<IEnumerable<string>> Collection = new();
     readonly string[] PaternStart = ["."];
     readonly string[] PaternContains =["AppData"];
     Task? Tak = null;
+
     private async IAsyncEnumerable<string> Research(string path, string context, FilterReach filter)
     {
-        if(Path.Exists(path))
+        IEnumerable<Task> spanS = [];
+        if (Path.Exists(path))
         {
             string target = Directory.Exists(path) ? path :
                 Path.GetDirectoryName(path) ?? throw new ArgumentException(null, nameof(path));
-            if(Tak == null)Tak = Task.Run(()=>{Reaserch(target,context);Collection.CompleteAdding();});
+            if(Tak == null)Tak = Task.Run(async ()=>{Reaserch(target,context ,(Task t) => { spanS = spanS.Append(t); }); await Task.WhenAll(spanS); Collection.CompleteAdding();});
             await foreach (var d in Collection)
             {
                 await foreach (var file in filter.Filter(d))
@@ -37,6 +41,7 @@ public class ResearchCommand
     /// <returns></returns>
     public async Task StartSearch(string path,string context, Action<IAsyncEnumerable<string>> consomator, FilterReach filter, int countConsomator = 4)
     {
+        
         IEnumerable<Task> span = [];
         for (int i = 0; i < countConsomator; i++)
         {
@@ -78,7 +83,7 @@ public class ResearchCommand
             _=consomator.Invoke(p);
         }
     }
-    void Reaserch(string path, string context,int profondeur = 0)
+    void Reaserch(string path, string context, Action<Task> whenAction, int profondeur = 0)
     {
         try
         {
@@ -98,7 +103,11 @@ public class ResearchCommand
         {
             if(PaternStart.Any(p => Path.GetFileName(dir).StartsWith(p))) continue;
             else if(PaternContains.Any(p => dir.Contains(p, StringComparison.CurrentCultureIgnoreCase))) continue;
-            Reaserch(dir,context,profondeur+1);
+            whenAction?.Invoke(relanceReaserch(dir,context, whenAction,profondeur + 1));
         }
+    }
+    private async Task relanceReaserch(string dir, string context, Action<Task> whenAction, int v)
+    {
+        Reaserch(dir, context, whenAction, v + 1);
     }
 }

@@ -1,3 +1,3 @@
 namespace ConsoleMi.Models;
 
-record FolderMi(string Folder);
+record Parameters(string ActualyFolder);
