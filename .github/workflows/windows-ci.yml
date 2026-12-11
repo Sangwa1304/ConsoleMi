@@ -1,0 +1,51 @@
+name: Windows CI
+
+on:
+  push:
+    branches:
+      - master
+      - feature/commandeconsole-searchbar
+  pull_request:
+    branches:
+      - master
+      - feature/commandeconsole-searchbar
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Restore and build (.NET 10 / Windows x64)
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Show SDK information
+        run: dotnet --info
+
+      - name: Restore solution
+        run: dotnet restore ConsoleMi.slnx -p:Platform=x64
+
+      - name: Build solution
+        run: dotnet build ConsoleMi.slnx --configuration Release --no-restore -p:Platform=x64 -bl:artifacts/ci-build.binlog
+
+      - name: Upload build log
+        if: always() && failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-ci-build-log
+          path: artifacts/ci-build.binlog
+          if-no-files-found: ignore
+          retention-days: 7
