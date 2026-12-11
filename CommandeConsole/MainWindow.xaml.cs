@@ -13,12 +13,10 @@ public partial class MainWindow : Window
     private const double ResultItemHeight = 64;
     private const double ResultsPanelPadding = 16;
     private const double CollapsedWindowHeight = 96;
-    private const double ExpandedWindowHeight = CollapsedWindowHeight + ResultsPanelHeight + 8;
 
     public ObservableCollection<SearchResultItem> SearchResults { get; } = [];
 
     private bool _resultsPanelExpanded;
-    private bool _isLoading;
     private bool _showResultsForSubmittedQuery;
     private string? _submittedQuery;
 
@@ -141,7 +139,6 @@ public partial class MainWindow : Window
 
     private void SetLoading(bool isLoading)
     {
-        _isLoading = isLoading;
         LoadingIndicator.Visibility = isLoading ? Visibility.Visible : Visibility.Collapsed;
 
         if (isLoading)
