@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 
 namespace CommandMiCorp;
 
@@ -45,23 +46,28 @@ public class EnumerableSync<T> : IAsyncEnumerable<T>, IEnumerable<T>
     }
 
     private async IAsyncEnumerable<T> GetCollectionAsync(
-        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         while (true)
         {
-            if (_collection.TryDequeue(out T? item))
+            T item = default!;
+            Task waitTask;
+            bool hasItem;
+            bool completed;
+
+            // La lecture et la vérification du signal partagent le même verrou
+            // que Add : aucun élément ne peut arriver entre le test et l'attente.
+            lock (_gate)
+            {
+                hasItem = _collection.TryDequeue(out item!);
+                completed = !hasItem && _isCompleted;
+                waitTask = _changed.Task;
+            }
+
+            if (hasItem)
             {
                 yield return item;
                 continue;
-            }
-
-            Task waitTask;
-            bool completed;
-
-            lock (_gate)
-            {
-                completed = _collection.IsEmpty && _isCompleted;
-                waitTask = _changed.Task;
             }
 
             if (completed)
