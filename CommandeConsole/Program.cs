@@ -4,7 +4,9 @@ using CommandMiCorp.Commands;
 internal class Program
 {
     static long co = 0;
-    private static async Task Main(string[] args)
+
+    // Ancien mode console conservé, mais non lancé par l'interface WPF.
+    private static async Task RunConsoleAsync(string[] args)
     {
         string path = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         string[] filterex = [".pdf", ".exe"];
@@ -28,10 +30,13 @@ internal class Program
             Console.WriteLine(co);
         }
     }
+
     public static IEnumerable<Task> Shower = [];
-    public async static Task Show(string f) {
+
+    public static async Task Show(string f)
+    {
         Shower = Shower.Append(Taf(f));
-        }
+    }
 
     private static async Task Taf(string f)
     {
@@ -39,13 +44,11 @@ internal class Program
         Console.WriteLine(f);
     }
 
-    public async static void ShowSync(IAsyncEnumerable<string> f)
+    public static async void ShowSync(IAsyncEnumerable<string> f)
     {
         await foreach(var p in f)
         {
-            
             _ = Show(p);
         }
     }
-
 }
