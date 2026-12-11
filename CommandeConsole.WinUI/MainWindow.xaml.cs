@@ -27,6 +27,7 @@ public sealed partial class MainWindow : Window
     private readonly AppWindow _appWindow;
     private bool _isSearching;
     private bool _resultsPanelExpanded;
+    private string? _submittedQuery;
 
     public MainWindow()
     {
@@ -89,6 +90,16 @@ public sealed partial class MainWindow : Window
 
     private void CloseMenuItem_Click(object sender, RoutedEventArgs e) => Close();
 
+    private void SearchInput_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_submittedQuery is not null && !string.Equals(SearchInput.Text.Trim(), _submittedQuery, StringComparison.Ordinal))
+        {
+            _submittedQuery = null;
+            _results.Clear();
+            CollapseResultsPanel();
+        }
+    }
+
     private void SearchInput_KeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key != VirtualKey.Enter)
@@ -115,6 +126,7 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        _submittedQuery = query;
         _isSearching = true;
         SearchInput.IsEnabled = false;
         LoadingIndicator.IsActive = true;
