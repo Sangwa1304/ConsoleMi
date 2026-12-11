@@ -7,7 +7,7 @@ namespace CommandeConsole.WinUI;
 public partial class App : Application
 {
     private Window? _window;
-    internal static ElementTheme StartupTheme { get; private set; } = ElementTheme.Light;
+    internal static ElementTheme StartupTheme { get; private set; } = ElementTheme.Dark;
 
     public App()
     {
@@ -39,11 +39,11 @@ internal static class ThemeSettings
             return File.Exists(SettingsPath) &&
                    File.ReadAllText(SettingsPath).Trim().Equals("dark", StringComparison.OrdinalIgnoreCase)
                 ? ElementTheme.Dark
-                : ElementTheme.Light;
+                : ElementTheme.Dark;
         }
         catch
         {
-            return ElementTheme.Light;
+            return ElementTheme.Dark;
         }
     }
 
