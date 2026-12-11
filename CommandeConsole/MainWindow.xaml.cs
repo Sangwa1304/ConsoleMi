@@ -52,16 +52,10 @@ public partial class MainWindow : Window
         SourceInitialized += MainWindow_SourceInitialized;
         Loaded += (_, _) =>
         {
-            if (_hotKeyRegistered)
-            {
-                Hide();
-            }
-            else
-            {
-                // Si le raccourci est déjà utilisé, garder la fenêtre accessible.
-                ShowInTaskbar = true;
-                SearchInput.Focus();
-            }
+            // La fenêtre reste visible au lancement : le raccourci sert ensuite
+            // à la masquer ou à la rappeler depuis n'importe quelle application.
+            SearchInput.Focus();
+            Keyboard.Focus(SearchInput);
         };
         Closed += (_, _) =>
         {
