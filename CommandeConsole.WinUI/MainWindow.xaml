@@ -88,6 +88,7 @@
                                 VerticalContentAlignment="Center"
                                 Padding="8,12"
                                 PlaceholderText="Rechercher sur cet appareil…"
+                                TextChanged="SearchInput_TextChanged"
                                 KeyDown="SearchInput_KeyDown" />
                         </Grid>
 
