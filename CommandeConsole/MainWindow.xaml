@@ -62,7 +62,7 @@
                                      Stroke="{DynamicResource TextFillColorSecondaryBrush}"
                                      StrokeThickness="1.8"/>
                             <Path Data="M 15 15 L 21 21"
-                                  Stroke="#687386"
+                                  Stroke="{DynamicResource TextFillColorSecondaryBrush}"
                                   StrokeThickness="1.8"
                                   StrokeStartLineCap="Round"
                                   StrokeEndLineCap="Round"/>
@@ -105,7 +105,7 @@
                         </Viewbox.RenderTransform>
                         <Canvas Width="24" Height="24">
                             <Path Data="M 18.5,8.5 A 7.5,7.5 0 0 0 5.2,10.2 M 5.2,10.2 L 5,5.5 M 5.2,10.2 L 9.8,10.2 M 5.5,15.5 A 7.5,7.5 0 0 0 18.8,13.8 M 18.8,13.8 L 19,18.5 M 18.8,13.8 L 14.2,13.8"
-                                  Stroke="#687386"
+                                  Stroke="{DynamicResource TextFillColorSecondaryBrush}"
                                   StrokeThickness="2"
                                   StrokeStartLineCap="Round"
                                   StrokeEndLineCap="Round"
