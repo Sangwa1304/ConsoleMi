@@ -156,12 +156,13 @@ public sealed partial class MainWindow : Window
         await foreach (string fullPath in results.ConfigureAwait(false))
         {
             count++;
+            long currentCount = count;
             string fileName = Path.GetFileName(fullPath);
 
             DispatcherQueue.TryEnqueue(() =>
             {
                 _results.Add(new SearchResultItem(fileName, fullPath));
-                ResultCountText.Text = count.ToString("N0");
+                ResultCountText.Text = currentCount.ToString("N0");
                 EmptyMessage.Visibility = Visibility.Collapsed;
                 ResultsList.Visibility = Visibility.Visible;
             });
