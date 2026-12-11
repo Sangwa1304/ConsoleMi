@@ -13,22 +13,14 @@
                     <SolidColorBrush x:Key="AppAccentBrush" Color="#8AA4FF" />
                     <SolidColorBrush x:Key="AppPanelBrush" Color="#20232B" />
                 </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="AppAccentBrush" Color="{StaticResource SystemColorHighlightColor}" />
+                    <SolidColorBrush x:Key="AppPanelBrush" Color="{StaticResource SystemColorWindowColor}" />
+                </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Resources.xaml" />
+                <ResourceDictionary Source="Themes/Resources.xaml" />
             </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
-        <ResourceDictionary>
-            <ResourceDictionary.ThemeDictionaries>
-                <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="AppAccentBrush" Color="#4169E1" />
-                    <SolidColorBrush x:Key="AppPanelBrush" Color="#F5F7FB" />
-                </ResourceDictionary>
-                <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="AppAccentBrush" Color="#8AA4FF" />
-                    <SolidColorBrush x:Key="AppPanelBrush" Color="#20232B" />
-                </ResourceDictionary>
-            </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </Application.Resources>
 </Application>
