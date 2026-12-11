@@ -4,6 +4,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
+using System.Windows.Interop;
+using System.Runtime.InteropServices;
 using System.Windows.Threading;
 
 namespace CommandeConsole;
@@ -14,6 +16,21 @@ public partial class MainWindow : Window
     private const double ResultItemHeight = 64;
     private const double ResultsPanelPadding = 16;
     private const double CollapsedWindowHeight = 96;
+    private const int ToggleHotKeyId = 0xB001;
+    private const int WmHotKey = 0x0312;
+    private const uint ModAlt = 0x0001;
+    private const uint VkSpace = 0x20;
+
+    private HwndSource? _windowSource;
+    private bool _hotKeyRegistered;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint modifiers, uint virtualKey);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
     public ObservableCollection<SearchResultItem> SearchResults { get; } = [];
 
@@ -30,12 +47,66 @@ public partial class MainWindow : Window
         Program.SearchResultFound += OnSearchResultFound;
         Program.SearchCompleted += OnSearchCompleted;
 
-        Loaded += (_, _) => SearchInput.Focus();
+        SourceInitialized += MainWindow_SourceInitialized;
+        Loaded += (_, _) => Hide();
         Closed += (_, _) =>
         {
+            if (_hotKeyRegistered)
+                UnregisterHotKey(new WindowInteropHelper(this).Handle, ToggleHotKeyId);
+
+            _windowSource?.RemoveHook(WindowMessageHook);
             Program.SearchResultFound -= OnSearchResultFound;
             Program.SearchCompleted -= OnSearchCompleted;
         };
+    }
+
+    private void MainWindow_SourceInitialized(object? sender, EventArgs e)
+    {
+        IntPtr handle = new WindowInteropHelper(this).Handle;
+        _windowSource = HwndSource.FromHwnd(handle);
+        _windowSource?.AddHook(WindowMessageHook);
+
+        _hotKeyRegistered = RegisterHotKey(handle, ToggleHotKeyId, ModAlt, VkSpace);
+    }
+
+    private IntPtr WindowMessageHook(
+        IntPtr hwnd,
+        int message,
+        IntPtr wParam,
+        IntPtr lParam,
+        ref bool handled)
+    {
+        if (message == WmHotKey && wParam.ToInt32() == ToggleHotKeyId)
+        {
+            ToggleWindowVisibility();
+            handled = true;
+        }
+
+        return IntPtr.Zero;
+    }
+
+    private void ToggleWindowVisibility()
+    {
+        if (IsVisible && WindowState != WindowState.Minimized)
+        {
+            Hide();
+            return;
+        }
+
+        WindowState = WindowState.Normal;
+        Show();
+        Activate();
+        SearchInput.Focus();
+        Keyboard.Focus(SearchInput);
+    }
+
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape)
+            return;
+
+        e.Handled = true;
+        Hide();
     }
 
     private void SearchBar_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
