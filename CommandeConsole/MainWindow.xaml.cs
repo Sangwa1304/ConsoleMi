@@ -60,6 +60,10 @@ public partial class MainWindow : Window
         if (string.IsNullOrWhiteSpace(query))
             return;
 
+        // On conserve la requête avant de vider le champ.
+        SearchInput.Clear();
+        SearchInput.Focus();
+
         await Program.StartSearchAsync(query);
     }
 }
