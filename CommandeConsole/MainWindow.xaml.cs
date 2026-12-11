@@ -9,13 +9,16 @@ namespace CommandeConsole;
 
 public partial class MainWindow : Window
 {
-    private const double ResultsPanelHeight = 320;
+    private const double MaxResultsPanelHeight = 320;
+    private const double ResultItemHeight = 64;
+    private const double ResultsPanelPadding = 16;
     private const double CollapsedWindowHeight = 96;
     private const double ExpandedWindowHeight = CollapsedWindowHeight + ResultsPanelHeight + 8;
 
     public ObservableCollection<SearchResultItem> SearchResults { get; } = [];
 
     private bool _resultsPanelExpanded;
+    private bool _isLoading;
     private bool _showResultsForSubmittedQuery;
     private string? _submittedQuery;
 
@@ -26,9 +29,14 @@ public partial class MainWindow : Window
 
         Width = Math.Min(760, Math.Max(360, SystemParameters.WorkArea.Width * 0.58));
         Program.SearchResultFound += OnSearchResultFound;
+        Program.SearchCompleted += OnSearchCompleted;
 
         Loaded += (_, _) => SearchInput.Focus();
-        Closed += (_, _) => Program.SearchResultFound -= OnSearchResultFound;
+        Closed += (_, _) =>
+        {
+            Program.SearchResultFound -= OnSearchResultFound;
+            Program.SearchCompleted -= OnSearchCompleted;
+        };
     }
 
     private void SearchBar_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -92,42 +100,82 @@ public partial class MainWindow : Window
                 Path.GetFileName(fullPath),
                 fullPath));
 
-            if (!_resultsPanelExpanded)
-                ExpandResultsPanel();
+            UpdateResultsPanelSize();
         });
     }
 
-    private void ExpandResultsPanel()
+    private void UpdateResultsPanelSize()
     {
+        double targetPanelHeight = Math.Min(
+            MaxResultsPanelHeight,
+            SearchResults.Count * ResultItemHeight + ResultsPanelPadding);
+
+        bool isFirstExpansion = !_resultsPanelExpanded;
         _resultsPanelExpanded = true;
         ResultsPanel.Visibility = Visibility.Visible;
 
         var panelAnimation = new DoubleAnimation
         {
-            From = 0,
-            To = ResultsPanelHeight,
-            Duration = TimeSpan.FromMilliseconds(260),
+            To = targetPanelHeight,
+            Duration = TimeSpan.FromMilliseconds(240),
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        };
-
-        var opacityAnimation = new DoubleAnimation
-        {
-            From = 0,
-            To = 1,
-            Duration = TimeSpan.FromMilliseconds(190)
         };
 
         var windowAnimation = new DoubleAnimation
         {
-            From = CollapsedWindowHeight,
-            To = ExpandedWindowHeight,
-            Duration = TimeSpan.FromMilliseconds(260),
+            To = CollapsedWindowHeight + targetPanelHeight + 8,
+            Duration = TimeSpan.FromMilliseconds(240),
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
         };
 
         ResultsPanel.BeginAnimation(HeightProperty, panelAnimation);
-        ResultsPanel.BeginAnimation(OpacityProperty, opacityAnimation);
         BeginAnimation(HeightProperty, windowAnimation);
+
+        if (isFirstExpansion)
+        {
+            ResultsPanel.BeginAnimation(
+                OpacityProperty,
+                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(190)));
+        }
+    }
+
+    private void SetLoading(bool isLoading)
+    {
+        _isLoading = isLoading;
+        LoadingIndicator.Visibility = isLoading ? Visibility.Visible : Visibility.Collapsed;
+
+        if (isLoading)
+        {
+            var rotation = new DoubleAnimation
+            {
+                From = 0,
+                To = 360,
+                Duration = TimeSpan.FromSeconds(0.85),
+                RepeatBehavior = RepeatBehavior.Forever
+            };
+            LoadingRotation.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty, rotation);
+        }
+        else
+        {
+            LoadingRotation.BeginAnimation(
+                System.Windows.Media.RotateTransform.AngleProperty,
+                null);
+            LoadingRotation.Angle = 0;
+        }
+    }
+
+    private void OnSearchCompleted(string query)
+    {
+        Dispatcher.Invoke(() =>
+        {
+            if (!string.Equals(query, _submittedQuery, StringComparison.Ordinal))
+                return;
+
+            SetLoading(false);
+
+            if (SearchResults.Count == 0)
+                CollapseResultsPanel();
+        });
     }
 
     private async void SearchInput_KeyDown(object sender, KeyEventArgs e)
@@ -147,6 +195,7 @@ public partial class MainWindow : Window
 
         SearchResults.Clear();
         CollapseResultsPanel();
+        SetLoading(true);
 
         await Program.StartSearchAsync(query);
     }
