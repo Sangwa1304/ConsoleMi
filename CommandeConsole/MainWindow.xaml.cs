@@ -18,7 +18,9 @@ public partial class MainWindow : Window
     private const double CollapsedWindowHeight = 96;
     private const int ToggleHotKeyId = 0xB001;
     private const int WmHotKey = 0x0312;
-    private const uint ModAlt = 0x0001;
+    private const uint ModControl = 0x0002;
+    private const uint ModShift = 0x0004;
+    private const uint ModNoRepeat = 0x4000;
     private const uint VkSpace = 0x20;
 
     private HwndSource? _windowSource;
@@ -66,7 +68,7 @@ public partial class MainWindow : Window
         _windowSource = HwndSource.FromHwnd(handle);
         _windowSource?.AddHook(WindowMessageHook);
 
-        _hotKeyRegistered = RegisterHotKey(handle, ToggleHotKeyId, ModAlt, VkSpace);
+        _hotKeyRegistered = RegisterHotKey(handle, ToggleHotKeyId, ModControl | ModShift | ModNoRepeat, VkSpace);
     }
 
     private IntPtr WindowMessageHook(
