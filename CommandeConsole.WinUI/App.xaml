@@ -7,8 +7,42 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <controls:XamlControlsResources />
-                <!-- Ajoutez ici vos autres ResourceDictionary si nécessaire -->
             </ResourceDictionary.MergedDictionaries>
+
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="WindowSurfaceBrush" Color="#FFFFFFFF" />
+                    <SolidColorBrush x:Key="WindowBorderBrush" Color="#FFE7EAF0" />
+                    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FF202938" />
+                    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#FF929BAA" />
+                    <SolidColorBrush x:Key="PathTextBrush" Color="#FF1A73E8" />
+                    <SolidColorBrush x:Key="HoverBrush" Color="#FFF5F7FA" />
+                    <SolidColorBrush x:Key="IconBrush" Color="#FF687386" />
+                    <SolidColorBrush x:Key="InputCaretBrush" Color="#FF52647D" />
+                </ResourceDictionary>
+
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="WindowSurfaceBrush" Color="#FF20232B" />
+                    <SolidColorBrush x:Key="WindowBorderBrush" Color="#FF3A414D" />
+                    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FFF0F2F6" />
+                    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#FF9AA4B3" />
+                    <SolidColorBrush x:Key="PathTextBrush" Color="#FF8AAEFF" />
+                    <SolidColorBrush x:Key="HoverBrush" Color="#FF303642" />
+                    <SolidColorBrush x:Key="IconBrush" Color="#FFADB7C6" />
+                    <SolidColorBrush x:Key="InputCaretBrush" Color="#FFB8C7E5" />
+                </ResourceDictionary>
+
+                <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="WindowSurfaceBrush" Color="#FF000000" />
+                    <SolidColorBrush x:Key="WindowBorderBrush" Color="#FFFFFFFF" />
+                    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FFFFFFFF" />
+                    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#FFFFFFFF" />
+                    <SolidColorBrush x:Key="PathTextBrush" Color="#FF1AEBFF" />
+                    <SolidColorBrush x:Key="HoverBrush" Color="#FF202020" />
+                    <SolidColorBrush x:Key="IconBrush" Color="#FFFFFFFF" />
+                    <SolidColorBrush x:Key="InputCaretBrush" Color="#FFFFFFFF" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

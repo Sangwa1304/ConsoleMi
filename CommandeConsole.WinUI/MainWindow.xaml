@@ -2,61 +2,25 @@
     x:Class="CommandeConsole.WinUI.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:CommandeConsole.WinUI"
     Title="Recherche locale">
 
     <Grid x:Name="RootGrid" Background="Transparent">
-        <Grid.Resources>
-            <ResourceDictionary>
-                <ResourceDictionary.ThemeDictionaries>
-                    <ResourceDictionary x:Key="Light">
-                        <SolidColorBrush x:Key="WindowSurfaceBrush" Color="#FFFFFFFF" />
-                        <SolidColorBrush x:Key="WindowBorderBrush" Color="#FFE7EAF0" />
-                        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FF202938" />
-                        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#FF929BAA" />
-                        <SolidColorBrush x:Key="PathTextBrush" Color="#FF1A73E8" />
-                        <SolidColorBrush x:Key="HoverBrush" Color="#FFF5F7FA" />
-                        <SolidColorBrush x:Key="IconBrush" Color="#FF687386" />
-                        <SolidColorBrush x:Key="InputCaretBrush" Color="#FF52647D" />
-                    </ResourceDictionary>
-                    <ResourceDictionary x:Key="Dark">
-                        <SolidColorBrush x:Key="WindowSurfaceBrush" Color="#FF20232B" />
-                        <SolidColorBrush x:Key="WindowBorderBrush" Color="#FF3A414D" />
-                        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FFF0F2F6" />
-                        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#FF9AA4B3" />
-                        <SolidColorBrush x:Key="PathTextBrush" Color="#FF8AAEFF" />
-                        <SolidColorBrush x:Key="HoverBrush" Color="#FF303642" />
-                        <SolidColorBrush x:Key="IconBrush" Color="#FFADB7C6" />
-                        <SolidColorBrush x:Key="InputCaretBrush" Color="#FFB8C7E5" />
-                    </ResourceDictionary>
-                    <ResourceDictionary x:Key="HighContrast">
-                        <SolidColorBrush x:Key="WindowSurfaceBrush" Color="#FF000000" />
-                        <SolidColorBrush x:Key="WindowBorderBrush" Color="#FFFFFFFF" />
-                        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FFFFFFFF" />
-                        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#FFFFFFFF" />
-                        <SolidColorBrush x:Key="PathTextBrush" Color="#FF1AEBFF" />
-                        <SolidColorBrush x:Key="HoverBrush" Color="#FF202020" />
-                        <SolidColorBrush x:Key="IconBrush" Color="#FFFFFFFF" />
-                        <SolidColorBrush x:Key="InputCaretBrush" Color="#FFFFFFFF" />
-                    </ResourceDictionary>
-                </ResourceDictionary.ThemeDictionaries>
-            </ResourceDictionary>
-        </Grid.Resources>
-
         <Grid Margin="12">
             <StackPanel>
                 <Border
                     x:Name="SearchBar"
                     Height="72"
+                    Padding="24,0"
                     Background="{ThemeResource WindowSurfaceBrush}"
                     BorderBrush="{ThemeResource WindowBorderBrush}"
                     BorderThickness="1"
-                    CornerRadius="26"
-                    Padding="24,0">
+                    CornerRadius="26">
                     <Border.ContextFlyout>
                         <MenuFlyout>
-                            <MenuFlyoutItem Text="Réduire" Click="MinimizeMenuItem_Click" />
+                            <MenuFlyoutItem Click="MinimizeMenuItem_Click" Text="Réduire" />
                             <MenuFlyoutSeparator />
-                            <MenuFlyoutItem Text="Fermer" Click="CloseMenuItem_Click" />
+                            <MenuFlyoutItem Click="CloseMenuItem_Click" Text="Fermer" />
                         </MenuFlyout>
                     </Border.ContextFlyout>
 
@@ -64,42 +28,39 @@
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="30" />
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="92" />
+                            <ColumnDefinition Width="96" />
                             <ColumnDefinition Width="30" />
                         </Grid.ColumnDefinitions>
 
                         <FontIcon
                             Grid.Column="0"
-                            Glyph="&#xE721;"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
                             FontSize="19"
                             Foreground="{ThemeResource IconBrush}"
-                            VerticalAlignment="Center"
-                            HorizontalAlignment="Left" />
+                            Glyph="&#xE721;" />
 
-                        <Grid Grid.Column="1">
-                            <TextBox
-                                x:Name="SearchInput"
-                                FontFamily="Segoe UI"
-                                FontSize="17"
-                                Foreground="{ThemeResource PrimaryTextBrush}"
-                                CaretBrush="{ThemeResource InputCaretBrush}"
-                                Background="Transparent"
-                                BorderThickness="0"
-                                VerticalContentAlignment="Center"
-                                Padding="8,12"
-                                PlaceholderText="Rechercher sur cet appareil…"
-                                TextChanged="SearchInput_TextChanged"
-                                KeyDown="SearchInput_KeyDown" />
-                        </Grid>
+                        <TextBox
+                            x:Name="SearchInput"
+                            Grid.Column="1"
+                            Padding="8,12"
+                            VerticalContentAlignment="Center"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            FontFamily="Segoe UI"
+                            FontSize="17"
+                            Foreground="{ThemeResource PrimaryTextBrush}"
+                            KeyDown="SearchInput_KeyDown"
+                            PlaceholderText="Rechercher sur cet appareil…"
+                            TextChanged="SearchInput_TextChanged" />
 
                         <ComboBox
                             x:Name="ThemeSelector"
                             Grid.Column="2"
-                            Width="88"
+                            Width="92"
                             Height="34"
                             Padding="5,0"
                             VerticalAlignment="Center"
-                            SelectedIndex="0"
                             AutomationProperties.Name="Thème"
                             SelectionChanged="ThemeSelector_SelectionChanged">
                             <ComboBoxItem Content="Clair" />
@@ -111,10 +72,10 @@
                             Grid.Column="3"
                             Width="21"
                             Height="21"
-                            IsActive="False"
-                            Visibility="Collapsed"
+                            HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            HorizontalAlignment="Center" />
+                            IsActive="False"
+                            Visibility="Collapsed" />
                     </Grid>
                 </Border>
 
@@ -127,18 +88,17 @@
                     BorderThickness="1"
                     CornerRadius="22"
                     Opacity="0"
-                    Visibility="Collapsed"
-                    ClipToBounds="True">
+                    Visibility="Collapsed">
                     <ListView
                         x:Name="ResultsList"
+                        Padding="8,6"
                         Background="Transparent"
                         BorderThickness="0"
-                        Padding="8,6"
-                        SelectionMode="None"
-                        ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                        IsItemClickEnabled="False"
                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                        ScrollViewer.VerticalScrollBarVisibility="Hidden"
                         ScrollViewer.VerticalScrollMode="Enabled"
-                        IsItemClickEnabled="False">
+                        SelectionMode="None">
                         <ListView.ItemContainerStyle>
                             <Style TargetType="ListViewItem">
                                 <Setter Property="Padding" Value="12,9" />
@@ -150,20 +110,20 @@
                             </Style>
                         </ListView.ItemContainerStyle>
                         <ListView.ItemTemplate>
-                            <DataTemplate>
+                            <DataTemplate x:DataType="local:SearchResultItem">
                                 <StackPanel Spacing="3">
                                     <TextBlock
-                                        Text="{Binding FileName}"
                                         FontFamily="Segoe UI"
                                         FontSize="16"
                                         FontWeight="SemiBold"
                                         Foreground="{ThemeResource PrimaryTextBrush}"
+                                        Text="{x:Bind FileName}"
                                         TextTrimming="CharacterEllipsis" />
                                     <TextBlock
-                                        Text="{Binding FullPath}"
                                         FontFamily="Segoe UI"
                                         FontSize="12"
                                         Foreground="{ThemeResource PathTextBrush}"
+                                        Text="{x:Bind FullPath}"
                                         TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
                             </DataTemplate>

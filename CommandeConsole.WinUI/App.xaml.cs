@@ -7,6 +7,7 @@ namespace CommandeConsole.WinUI;
 public partial class App : Application
 {
     private Window? _window;
+
     internal static ElementTheme StartupTheme { get; private set; } = ElementTheme.Dark;
 
     public App()
@@ -30,18 +31,28 @@ internal static class ThemeSettings
 {
     private static readonly string SettingsPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "CommandeConsole", "settings.txt");
+        "CommandeConsole",
+        "settings.txt");
 
     public static ElementTheme Load()
     {
         try
         {
-            return File.Exists(SettingsPath) &&
-                   File.ReadAllText(SettingsPath).Trim().Equals("light", StringComparison.OrdinalIgnoreCase)
+            if (!File.Exists(SettingsPath))
+            {
+                return ElementTheme.Dark;
+            }
+
+            string content = File.ReadAllText(SettingsPath).Trim();
+            return content.Equals("light", StringComparison.OrdinalIgnoreCase)
                 ? ElementTheme.Light
                 : ElementTheme.Dark;
         }
-        catch
+        catch (IOException)
+        {
+            return ElementTheme.Dark;
+        }
+        catch (UnauthorizedAccessException)
         {
             return ElementTheme.Dark;
         }
@@ -51,12 +62,21 @@ internal static class ThemeSettings
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
+            string? directory = Path.GetDirectoryName(SettingsPath);
+            if (!string.IsNullOrEmpty(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
             File.WriteAllText(SettingsPath, theme == ElementTheme.Dark ? "dark" : "light");
         }
-        catch
+        catch (IOException)
         {
-            // A failure to persist a preference must not prevent the app from running.
+            // Ne doit pas bloquer l'application si l'écriture échoue.
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Idem.
         }
     }
 }

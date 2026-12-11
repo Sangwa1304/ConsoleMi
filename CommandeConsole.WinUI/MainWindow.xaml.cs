@@ -1,6 +1,5 @@
 using CommandMiCorp;
 using CommandMiCorp.Commands;
-using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -9,23 +8,29 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
 using Windows.Graphics;
 using Windows.System;
 
 namespace CommandeConsole.WinUI;
 
-public sealed partial class MainWindow : Window
+public partial class MainWindow : Window
 {
     private const int InitialWindowHeight = 96;
-    private const int WindowMargin = 12;
     private const int MaxResultsPanelHeight = 320;
     private const int ResultItemHeight = 64;
     private const int ResultsPanelPadding = 16;
+    private const int PanelSpacing = 8;
+    private const int ShowMinimize = 6;
 
     private readonly ObservableCollection<SearchResultItem> _results = [];
     private readonly AppWindow _appWindow;
-    private bool _isSearching;
+    private readonly object _searchLock = new();
+
+    private CancellationTokenSource? _searchCts;
+    private bool _isInitializingTheme = true;
     private bool _resultsPanelExpanded;
     private string? _submittedQuery;
 
@@ -35,6 +40,8 @@ public sealed partial class MainWindow : Window
 
         RootGrid.RequestedTheme = App.StartupTheme;
         ThemeSelector.SelectedIndex = App.StartupTheme == ElementTheme.Dark ? 1 : 0;
+        _isInitializingTheme = false;
+
         ResultsList.ItemsSource = _results;
 
         ExtendsContentIntoTitleBar = true;
@@ -51,14 +58,37 @@ public sealed partial class MainWindow : Window
             (int)(DisplayArea.Primary.WorkArea.Width * 0.58),
             360,
             760);
+
         _appWindow.Resize(new SizeInt32(width, InitialWindowHeight));
         CenterWindow(width, InitialWindowHeight);
+        Closed += OnWindowClosed;
+    }
+
+    private void OnWindowClosed(object sender, WindowEventArgs args)
+    {
+        CancelActiveSearch();
+    }
+
+    private void CancelActiveSearch()
+    {
+        lock (_searchLock)
+        {
+            if (_searchCts is null)
+            {
+                return;
+            }
+
+            _searchCts.Cancel();
+            _searchCts.Dispose();
+            _searchCts = null;
+        }
     }
 
     private void CenterWindow(int width, int height)
     {
         DisplayArea display = DisplayArea.GetFromWindowId(_appWindow.Id, DisplayAreaFallback.Primary);
         RectInt32 workArea = display.WorkArea;
+
         _appWindow.Move(new PointInt32(
             workArea.X + Math.Max(0, (workArea.Width - width) / 2),
             workArea.Y + Math.Max(0, (workArea.Height - height) / 2)));
@@ -66,15 +96,17 @@ public sealed partial class MainWindow : Window
 
     private void ThemeSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (RootGrid is null || ThemeSelector.SelectedIndex < 0)
+        if (_isInitializingTheme || RootGrid is null || ThemeSelector.SelectedIndex < 0)
         {
             return;
         }
 
-        RootGrid.RequestedTheme = ThemeSelector.SelectedIndex == 1
+        ElementTheme selectedTheme = ThemeSelector.SelectedIndex == 1
             ? ElementTheme.Dark
             : ElementTheme.Light;
-        ThemeSettings.Save(RootGrid.RequestedTheme);
+
+        RootGrid.RequestedTheme = selectedTheme;
+        ThemeSettings.Save(selectedTheme);
     }
 
     private void MinimizeMenuItem_Click(object sender, RoutedEventArgs e)
@@ -85,15 +117,21 @@ public sealed partial class MainWindow : Window
     private void MinimizeWindow()
     {
         IntPtr hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
-        _ = ShowWindow(hwnd, 6);
+        _ = ShowWindow(hwnd, ShowMinimize);
     }
 
-    private void CloseMenuItem_Click(object sender, RoutedEventArgs e) => Close();
+    private void CloseMenuItem_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
 
     private void SearchInput_TextChanged(object sender, TextChangedEventArgs e)
     {
-        if (_submittedQuery is not null && !string.Equals(SearchInput.Text.Trim(), _submittedQuery, StringComparison.Ordinal))
+        string currentText = SearchInput.Text.Trim();
+        if (_submittedQuery is not null &&
+            !string.Equals(currentText, _submittedQuery, StringComparison.Ordinal))
         {
+            CancelActiveSearch();
             _submittedQuery = null;
             _results.Clear();
             CollapseResultsPanel();
@@ -114,7 +152,7 @@ public sealed partial class MainWindow : Window
     private async Task BeginSearchAsync()
     {
         string query = SearchInput.Text.Trim();
-        if (_isSearching || string.IsNullOrWhiteSpace(query))
+        if (string.IsNullOrWhiteSpace(query))
         {
             SearchInput.Focus(FocusState.Programmatic);
             return;
@@ -126,11 +164,15 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        CancelActiveSearch();
+        var cts = new CancellationTokenSource();
+        lock (_searchLock)
+        {
+            _searchCts = cts;
+        }
+
         _submittedQuery = query;
-        _isSearching = true;
-        SearchInput.IsEnabled = false;
-        LoadingIndicator.IsActive = true;
-        LoadingIndicator.Visibility = Visibility.Visible;
+        SetSearchUiState(isSearching: true);
         _results.Clear();
         CollapseResultsPanel();
 
@@ -139,17 +181,36 @@ public sealed partial class MainWindow : Window
             var engine = new ResearchCommand();
             var consumerTaskSource = new TaskCompletionSource<Task>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-            await engine.StartSearch(
+            Task searchTask = engine.StartSearch(
                 searchRoot,
                 query,
-                results => consumerTaskSource.TrySetResult(ConsumeResultsAsync(results)),
+                results =>
+                {
+                    Task consumeTask = ConsumeResultsAsync(results, cts.Token);
+                    consumerTaskSource.TrySetResult(consumeTask);
+                },
                 new FilterReach((string[]?)null),
                 countConsomator: 1);
 
-            if (consumerTaskSource.Task.IsCompleted)
+            Task completedOrConsumer = await Task.WhenAny(searchTask, consumerTaskSource.Task).ConfigureAwait(true);
+
+            if (completedOrConsumer == consumerTaskSource.Task)
             {
-                await await consumerTaskSource.Task;
+                Task consumeTask = await consumerTaskSource.Task.ConfigureAwait(true);
+                await Task.WhenAll(searchTask, consumeTask).ConfigureAwait(true);
             }
+            else
+            {
+                await searchTask.ConfigureAwait(true);
+                if (consumerTaskSource.Task.IsCompleted)
+                {
+                    await (await consumerTaskSource.Task.ConfigureAwait(true)).ConfigureAwait(true);
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Recherche annulée par l'utilisateur ou la fermeture de la fenêtre.
         }
         catch
         {
@@ -157,38 +218,70 @@ public sealed partial class MainWindow : Window
         }
         finally
         {
-            _isSearching = false;
-            SearchInput.IsEnabled = true;
-            LoadingIndicator.IsActive = false;
-            LoadingIndicator.Visibility = Visibility.Collapsed;
+            lock (_searchLock)
+            {
+                if (ReferenceEquals(_searchCts, cts))
+                {
+                    _searchCts.Dispose();
+                    _searchCts = null;
+                }
+            }
+
+            SetSearchUiState(isSearching: false);
             SearchInput.Focus(FocusState.Programmatic);
         }
     }
 
-    private async Task ConsumeResultsAsync(IAsyncEnumerable<string> results)
+    private void SetSearchUiState(bool isSearching)
+    {
+        SearchInput.IsEnabled = !isSearching;
+        LoadingIndicator.IsActive = isSearching;
+        LoadingIndicator.Visibility = isSearching ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async Task ConsumeResultsAsync(IAsyncEnumerable<string> results, CancellationToken cancellationToken)
     {
         var batch = new List<SearchResultItem>(32);
 
-        await foreach (string fullPath in results.ConfigureAwait(false))
+        await foreach (string fullPath in results.WithCancellation(cancellationToken).ConfigureAwait(false))
         {
-            batch.Add(new SearchResultItem(Path.GetFileName(fullPath), fullPath));
+            cancellationToken.ThrowIfCancellationRequested();
+
+            string fileName = Path.GetFileName(fullPath);
+            if (string.IsNullOrEmpty(fileName))
+            {
+                fileName = fullPath;
+            }
+
+            batch.Add(new SearchResultItem(fileName, fullPath));
+
             if (batch.Count >= 32)
             {
-                EnqueueBatch(batch);
+                EnqueueBatch(batch, cancellationToken);
                 batch = new List<SearchResultItem>(32);
             }
         }
 
-        if (batch.Count > 0)
+        if (batch.Count > 0 && !cancellationToken.IsCancellationRequested)
         {
-            EnqueueBatch(batch);
+            EnqueueBatch(batch, cancellationToken);
         }
     }
 
-    private void EnqueueBatch(List<SearchResultItem> batch)
+    private void EnqueueBatch(List<SearchResultItem> batch, CancellationToken cancellationToken)
     {
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return;
+        }
+
         DispatcherQueue?.TryEnqueue(() =>
         {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
+
             foreach (SearchResultItem item in batch)
             {
                 _results.Add(item);
@@ -204,22 +297,14 @@ public sealed partial class MainWindow : Window
             MaxResultsPanelHeight,
             _results.Count * ResultItemHeight + ResultsPanelPadding);
 
-        bool firstExpansion = !_resultsPanelExpanded;
         _resultsPanelExpanded = true;
         ResultsPanel.Visibility = Visibility.Visible;
-
-        if (firstExpansion)
-        {
-            ResultsPanel.Height = 0;
-            ResultsPanel.Opacity = 0;
-            ResultsPanel.Height = panelHeight;
-            ResultsPanel.Opacity = 1;
-            _appWindow.Resize(new SizeInt32(_appWindow.Size.Width, InitialWindowHeight + panelHeight + 8));
-            return;
-        }
-
+        ResultsPanel.Opacity = 1;
         ResultsPanel.Height = panelHeight;
-        _appWindow.Resize(new SizeInt32(_appWindow.Size.Width, InitialWindowHeight + panelHeight + 8));
+
+        _appWindow.Resize(new SizeInt32(
+            _appWindow.Size.Width,
+            InitialWindowHeight + panelHeight + PanelSpacing));
     }
 
     private void CollapseResultsPanel()
@@ -236,8 +321,9 @@ public sealed partial class MainWindow : Window
         _appWindow.Resize(new SizeInt32(_appWindow.Size.Width, InitialWindowHeight));
     }
 
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool ShowWindow(IntPtr hWnd, int nCmdShow);
 }
 
 public sealed record SearchResultItem(string FileName, string FullPath);
