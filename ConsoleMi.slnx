@@ -2,4 +2,5 @@
   <Project Path="CommandMiCorp/CommandMiCorp.csproj" Id="b839206a-6021-43fe-a779-c08f3a8cdc89"/>
   <Project Path="ConsoleMi/ConsoleMi.csproj"/>
   <Project Path="CommandeConsole/CommandeConsole.csproj"/>
+  <Project Path="CommandeConsole.WinUI/CommandeConsole.WinUI.csproj"/>
 </Solution>
