@@ -4,7 +4,6 @@
         Title="Recherche locale"
         Width="720"
         Height="96"
-        ThemeMode="Light"
         MinWidth="360"
         MaxWidth="760"
         WindowStyle="None"
@@ -12,22 +11,20 @@
         AllowsTransparency="True"
         Background="Transparent"
         WindowStartupLocation="CenterScreen"
-        ShowInTaskbar="True">
+        ShowInTaskbar="False"
+        PreviewKeyDown="Window_PreviewKeyDown">
     <Grid Margin="12">
         <StackPanel x:Name="WindowContent">
             <Border x:Name="SearchBar"
                     Height="72"
-                    Background="#FFFFFF"
-                    BorderBrush="#E7EAF0"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="26"
                     Padding="24,0"
                     PreviewMouseLeftButtonDown="SearchBar_PreviewMouseLeftButtonDown">
                 <Border.ContextMenu>
-                    <ContextMenu Background="#FFFFFF"
-                                 BorderBrush="#E5E9F0"
-                                 BorderThickness="1"
-                                 Padding="6">
+                    <ContextMenu Padding="6">
                         <MenuItem Header="Réduire"
                                   Click="MinimizeMenuItem_Click"
                                   Padding="14,8"/>
@@ -62,7 +59,7 @@
                                      Canvas.Top="3"
                                      Width="13"
                                      Height="13"
-                                     Stroke="#687386"
+                                     Stroke="{DynamicResource TextFillColorSecondaryBrush}"
                                      StrokeThickness="1.8"/>
                             <Path Data="M 15 15 L 21 21"
                                   Stroke="#687386"
@@ -76,8 +73,8 @@
                         <TextBox x:Name="SearchInput"
                                  FontFamily="Segoe UI"
                                  FontSize="17"
-                                 Foreground="#202938"
-                                 CaretBrush="#52647D"
+                                 Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                 CaretBrush="{DynamicResource TextFillColorPrimaryBrush}"
                                  Background="Transparent"
                                  BorderThickness="0"
                                  VerticalContentAlignment="Center"
@@ -89,7 +86,7 @@
                                    Text="Rechercher sur cet appareil…"
                                    FontFamily="Segoe UI"
                                    FontSize="17"
-                                   Foreground="#929BAA"
+                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                    Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    IsHitTestVisible="False"/>
@@ -161,7 +158,7 @@
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="ItemBackground" Property="Background" Value="#F5F7FA"/>
+                                                <Setter TargetName="ItemBackground" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -176,13 +173,13 @@
                                            FontFamily="Segoe UI"
                                            FontSize="16"
                                            FontWeight="SemiBold"
-                                           Foreground="#202124"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"
                                            TextTrimming="CharacterEllipsis"/>
                                 <TextBlock Text="{Binding FullPath}"
                                            Margin="0,3,0,0"
                                            FontFamily="Segoe UI"
                                            FontSize="12"
-                                           Foreground="#1A73E8"
+                                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
                                            TextTrimming="CharacterEllipsis"
                                            ToolTip="{Binding FullPath}"/>
                             </StackPanel>
