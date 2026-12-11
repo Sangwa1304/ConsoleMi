@@ -48,4 +48,18 @@ public partial class MainWindow : Window
             ? Visibility.Visible
             : Visibility.Collapsed;
     }
+
+    private async void SearchInput_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter)
+            return;
+
+        e.Handled = true;
+
+        string query = SearchInput.Text.Trim();
+        if (string.IsNullOrWhiteSpace(query))
+            return;
+
+        await Program.StartSearchAsync(query);
+    }
 }
