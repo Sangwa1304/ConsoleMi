@@ -27,6 +27,7 @@ public partial class MainWindow : Window
     private HwndSource? _windowSource;
     private bool _hotKeyRegistered;
     private bool _isCompact;
+    private bool _isAdjustingPosition;
     private double _expandedWidth;
     private double _expandedHeight;
 
@@ -56,6 +57,8 @@ public partial class MainWindow : Window
         Program.SearchCompleted += OnSearchCompleted;
 
         SourceInitialized += MainWindow_SourceInitialized;
+        LocationChanged += (_, _) => KeepWindowOnScreen();
+        SizeChanged += (_, _) => KeepWindowOnScreen();
         Deactivated += Window_Deactivated;
         Closing += Window_Closing;
         Loaded += (_, _) =>
@@ -126,6 +129,39 @@ public partial class MainWindow : Window
     private void Window_Deactivated(object? sender, EventArgs e)
     {
         EnterCompactMode();
+    }
+
+    private void KeepWindowOnScreen()
+    {
+        if (_isAdjustingPosition || !IsVisible || double.IsNaN(Left) || double.IsNaN(Top))
+            return;
+
+        // WorkArea exclut la barre des tâches et les barres d'outils du bureau.
+        // On conserve ainsi toute la fenêtre dans la zone réellement disponible.
+        Rect workArea = SystemParameters.WorkArea;
+        double maxLeft = workArea.Right - ActualWidth;
+        double maxTop = workArea.Bottom - ActualHeight;
+
+        double correctedLeft = ActualWidth >= workArea.Width
+            ? workArea.Left
+            : Math.Clamp(Left, workArea.Left, maxLeft);
+        double correctedTop = ActualHeight >= workArea.Height
+            ? workArea.Top
+            : Math.Clamp(Top, workArea.Top, maxTop);
+
+        if (Math.Abs(correctedLeft - Left) < 0.5 && Math.Abs(correctedTop - Top) < 0.5)
+            return;
+
+        _isAdjustingPosition = true;
+        try
+        {
+            Left = correctedLeft;
+            Top = correctedTop;
+        }
+        finally
+        {
+            _isAdjustingPosition = false;
+        }
     }
 
     private void EnterCompactMode()
