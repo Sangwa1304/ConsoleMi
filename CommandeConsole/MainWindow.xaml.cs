@@ -50,7 +50,19 @@ public partial class MainWindow : Window
         Program.SearchCompleted += OnSearchCompleted;
 
         SourceInitialized += MainWindow_SourceInitialized;
-        Loaded += (_, _) => Hide();
+        Loaded += (_, _) =>
+        {
+            if (_hotKeyRegistered)
+            {
+                Hide();
+            }
+            else
+            {
+                // Si le raccourci est déjà utilisé, garder la fenêtre accessible.
+                ShowInTaskbar = true;
+                SearchInput.Focus();
+            }
+        };
         Closed += (_, _) =>
         {
             if (_hotKeyRegistered)
