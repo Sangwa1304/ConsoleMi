@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "CommandeConsole.WinUI (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "CommandeConsole.WinUI (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

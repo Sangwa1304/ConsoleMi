@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using System;
 using System.IO;
 
 namespace CommandeConsole.WinUI;

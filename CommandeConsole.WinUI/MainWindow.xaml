@@ -50,7 +50,7 @@
                 </StackPanel>
 
                 <StackPanel Grid.Row="2" Spacing="10">
-                    <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                    <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}"
                     <TextBlock Text="APPARENCE" FontSize="10" CharacterSpacing="110" Opacity="0.55" Margin="10,4,0,0" />
                     <ComboBox x:Name="ThemeSelector" SelectedIndex="0" HorizontalAlignment="Stretch" SelectionChanged="ThemeSelector_SelectionChanged">
                         <ComboBoxItem Content="Clair" />
@@ -150,13 +150,17 @@
 
                 <Border Grid.Row="4" MinHeight="250" CornerRadius="14" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                     <Grid x:Name="EmptyState" Padding="30">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="360">
                             <FontIcon Glyph="&#xE721;" FontSize="34" Opacity="0.35" HorizontalAlignment="Center" />
                             <TextBlock Text="Votre espace est prêt" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
                             <TextBlock Text="Saisissez un nom de fichier pour commencer une recherche. Les résultats détaillés seront affichés dans cette zone." TextWrapping="Wrap" TextAlignment="Center" Opacity="0.6" FontSize="13" />
                         </StackPanel>
+                        <ListView x:Name="ResultsList" Grid.Row="1" Visibility="Collapsed" SelectionMode="Single" />
                     </Grid>
-                    <ListView x:Name="ResultsList" Visibility="Collapsed" SelectionMode="Single" />
                 </Border>
             </Grid>
         </ScrollViewer>
