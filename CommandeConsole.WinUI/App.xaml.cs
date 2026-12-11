@@ -11,11 +11,12 @@ public partial class App : Application
 
     public App()
     {
+        InitializeComponent();
+
         StartupTheme = ThemeSettings.Load();
         RequestedTheme = StartupTheme == ElementTheme.Dark
             ? ApplicationTheme.Dark
             : ApplicationTheme.Light;
-        InitializeComponent();
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
