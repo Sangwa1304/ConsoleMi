@@ -8,6 +8,30 @@
     </Window.SystemBackdrop>
 
     <Grid x:Name="RootGrid" RequestedTheme="Light">
+        <Grid.Resources>
+            <ResourceDictionary>
+                <ResourceDictionary.ThemeDictionaries>
+                    <ResourceDictionary x:Key="Light">
+                        <SolidColorBrush x:Key="AppAccentBrush" Color="#4169E1" />
+                        <SolidColorBrush x:Key="AppPanelBrush" Color="#F5F7FB" />
+                        <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#D8DEE9" />
+                        <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#E3E8F0" />
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="Dark">
+                        <SolidColorBrush x:Key="AppAccentBrush" Color="#8AA4FF" />
+                        <SolidColorBrush x:Key="AppPanelBrush" Color="#20232B" />
+                        <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#3A414D" />
+                        <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#343B47" />
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="HighContrast">
+                        <SolidColorBrush x:Key="AppAccentBrush" Color="{StaticResource SystemColorHighlightColor}" />
+                        <SolidColorBrush x:Key="AppPanelBrush" Color="{StaticResource SystemColorWindowColor}" />
+                        <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="{StaticResource SystemColorWindowTextColor}" />
+                        <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="{StaticResource SystemColorWindowTextColor}" />
+                    </ResourceDictionary>
+                </ResourceDictionary.ThemeDictionaries>
+            </ResourceDictionary>
+        </Grid.Resources>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="248" />
             <ColumnDefinition Width="*" />
