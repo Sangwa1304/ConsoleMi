@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using CommandMiCorp;
 using CommandMiCorp.Commands;
 
@@ -10,9 +10,10 @@ public static class Program
 
     public static bool IsSearching => Volatile.Read(ref _isSearching) == 1;
 
+    public static event Action<string>? SearchResultFound;
+
     /// <summary>
-    /// Point d'entrée commun appelé par l'interface WPF.
-    /// Les résultats restent écrits dans la console du processus.
+    /// Lance une recherche. Les résultats sont affichés dans CMD et transmis à l'interface.
     /// </summary>
     public static async Task<bool> StartSearchAsync(string query)
     {
@@ -43,6 +44,7 @@ public static class Program
                 {
                     Console.WriteLine(file);
                     Interlocked.Increment(ref resultCount);
+                    SearchResultFound?.Invoke(file);
                     return Task.CompletedTask;
                 },
                 new FilterReach(null),
