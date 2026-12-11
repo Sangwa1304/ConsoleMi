@@ -93,6 +93,21 @@
                                    VerticalAlignment="Center"
                                    IsHitTestVisible="False"/>
                     </Grid>
+
+                    <TextBlock x:Name="LoadingIndicator"
+                               Grid.Column="2"
+                               Text="↻"
+                               FontFamily="Segoe UI Symbol"
+                               FontSize="24"
+                               Foreground="#687386"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Center"
+                               Visibility="Collapsed"
+                               RenderTransformOrigin="0.5,0.5">
+                        <TextBlock.RenderTransform>
+                            <RotateTransform x:Name="LoadingRotation" Angle="0"/>
+                        </TextBlock.RenderTransform>
+                    </TextBlock>
                 </Grid>
             </Border>
 
