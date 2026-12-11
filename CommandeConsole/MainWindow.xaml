@@ -96,9 +96,9 @@
 
                     <TextBlock x:Name="LoadingIndicator"
                                Grid.Column="2"
-                               Text="↻"
-                               FontFamily="Segoe UI Symbol"
-                               FontSize="24"
+                               Text="&#xE895;"
+                               FontFamily="Segoe MDL2 Assets"
+                               FontSize="20"
                                Foreground="#687386"
                                VerticalAlignment="Center"
                                HorizontalAlignment="Center"
