@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 
 namespace CommandeConsole;
 
@@ -68,8 +69,6 @@ public partial class MainWindow : Window
             ? Visibility.Visible
             : Visibility.Collapsed;
 
-        // Dès que le texte diffère de la dernière requête validée, ses résultats
-        // deviennent obsolètes. La recherche ne repartira qu'au prochain Enter.
         if (!string.Equals(SearchInput.Text.Trim(), _submittedQuery, StringComparison.Ordinal))
         {
             _showResultsForSubmittedQuery = false;
@@ -84,22 +83,22 @@ public partial class MainWindow : Window
 
     private void OnSearchResultFound(string query, string fullPath)
     {
-        Dispatcher.Invoke(() =>
+        // BeginInvoke place simplement la mise à jour dans la file du Dispatcher.
+        // Le worker de recherche repart immédiatement sans attendre le rendu WPF.
+        if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
+            return;
+
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
         {
-            // Ignore les résultats d'une ancienne recherche si l'utilisateur a
-            // modifié le texte ou validé une autre requête entre-temps.
             if (!_showResultsForSubmittedQuery ||
                 !string.Equals(query, _submittedQuery, StringComparison.Ordinal))
             {
                 return;
             }
 
-            SearchResults.Add(new SearchResultItem(
-                Path.GetFileName(fullPath),
-                fullPath));
-
+            SearchResults.Add(new SearchResultItem(Path.GetFileName(fullPath), fullPath));
             UpdateResultsPanelSize();
-        });
+        }));
     }
 
     private void UpdateResultsPanelSize()
@@ -112,29 +111,34 @@ public partial class MainWindow : Window
         _resultsPanelExpanded = true;
         ResultsPanel.Visibility = Visibility.Visible;
 
-        var panelAnimation = new DoubleAnimation
-        {
-            To = targetPanelHeight,
-            Duration = TimeSpan.FromMilliseconds(240),
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        };
-
-        var windowAnimation = new DoubleAnimation
-        {
-            To = CollapsedWindowHeight + targetPanelHeight + 8,
-            Duration = TimeSpan.FromMilliseconds(240),
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        };
-
-        ResultsPanel.BeginAnimation(HeightProperty, panelAnimation);
-        BeginAnimation(HeightProperty, windowAnimation);
-
         if (isFirstExpansion)
         {
+            ResultsPanel.BeginAnimation(HeightProperty, new DoubleAnimation
+            {
+                To = targetPanelHeight,
+                Duration = TimeSpan.FromMilliseconds(220),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            });
+
+            BeginAnimation(HeightProperty, new DoubleAnimation
+            {
+                To = CollapsedWindowHeight + targetPanelHeight + 8,
+                Duration = TimeSpan.FromMilliseconds(220),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            });
+
             ResultsPanel.BeginAnimation(
                 OpacityProperty,
-                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(190)));
+                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(170)));
+            return;
         }
+
+        // Ne redémarre pas une animation à chaque fichier : cela empêchait le
+        // panneau de suivre un flux de résultats rapide.
+        ResultsPanel.BeginAnimation(HeightProperty, null);
+        BeginAnimation(HeightProperty, null);
+        ResultsPanel.Height = targetPanelHeight;
+        Height = CollapsedWindowHeight + targetPanelHeight + 8;
     }
 
     private void SetLoading(bool isLoading)
@@ -143,14 +147,15 @@ public partial class MainWindow : Window
 
         if (isLoading)
         {
-            var rotation = new DoubleAnimation
-            {
-                From = 0,
-                To = 360,
-                Duration = TimeSpan.FromSeconds(0.85),
-                RepeatBehavior = RepeatBehavior.Forever
-            };
-            LoadingRotation.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty, rotation);
+            LoadingRotation.BeginAnimation(
+                System.Windows.Media.RotateTransform.AngleProperty,
+                new DoubleAnimation
+                {
+                    From = 0,
+                    To = 360,
+                    Duration = TimeSpan.FromMilliseconds(900),
+                    RepeatBehavior = RepeatBehavior.Forever
+                });
         }
         else
         {
@@ -163,7 +168,10 @@ public partial class MainWindow : Window
 
     private void OnSearchCompleted(string query)
     {
-        Dispatcher.Invoke(() =>
+        if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
+            return;
+
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
         {
             if (!string.Equals(query, _submittedQuery, StringComparison.Ordinal))
                 return;
@@ -172,7 +180,7 @@ public partial class MainWindow : Window
 
             if (SearchResults.Count == 0)
                 CollapseResultsPanel();
-        });
+        }));
     }
 
     private async void SearchInput_KeyDown(object sender, KeyEventArgs e)
@@ -186,7 +194,9 @@ public partial class MainWindow : Window
         if (string.IsNullOrWhiteSpace(query))
             return;
 
-        // Le texte reste dans la barre. Enter valide cette version de la requête.
+        if (Program.IsSearching)
+            return;
+
         _submittedQuery = query;
         _showResultsForSubmittedQuery = true;
 
