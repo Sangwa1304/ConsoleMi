@@ -20,29 +20,49 @@ concurrency:
 
 jobs:
   build:
-    name: Restore and build (.NET 10 / Windows x64)
+    name: Restore and build (.NET 10 / Windows)
     runs-on: windows-2022
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install .NET SDK
+      - name: Install .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 10.0.405
+
+      # The hosted runner may also contain a newer .NET SDK.
+      # Pin SDK selection for this job without adding a global.json to the repository.
+      - name: Pin .NET SDK 10 for this job
+        shell: pwsh
+        run: |
+          @'
+          {
+            "sdk": {
+              "version": "10.0.405",
+              "rollForward": "latestPatch",
+              "allowPrerelease": false
+            }
+          }
+          '@ | Set-Content -Path global.json -Encoding utf8
 
       - name: Show SDK information
         run: dotnet --info
 
       - name: Restore solution
-        run: dotnet restore ConsoleMi.slnx -p:Platform=x64
+        run: dotnet restore ConsoleMi.slnx
+
+      - name: Prepare build artifacts
+        if: always()
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path artifacts | Out-Null
 
       - name: Build solution
-        run: dotnet build ConsoleMi.slnx --configuration Release --no-restore -p:Platform=x64 -bl:artifacts/ci-build.binlog
+        run: dotnet build ConsoleMi.slnx --configuration Release --no-restore -bl:artifacts/ci-build.binlog
 
       - name: Upload build log
-        if: always() && failure()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: windows-ci-build-log
