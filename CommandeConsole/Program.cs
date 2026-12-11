@@ -43,7 +43,7 @@ public static class Program
     {
         if (Interlocked.CompareExchange(ref _isSearching, 1, 0) != 0)
         {
-            Console.WriteLine("Une recherche est déjà en cours. Attendez sa fin avant d'en lancer une autre.");
+            Debug.WriteLine("Une recherche est déjà en cours. Attendez sa fin avant d'en lancer une autre.");
             return false;
         }
 
@@ -53,10 +53,10 @@ public static class Program
             var consumers = new ConcurrentBag<Task<long>>();
             var stopwatch = Stopwatch.StartNew();
 
-            Console.WriteLine();
-            Console.WriteLine($"Recherche de \"{query}\" dans : {path}");
-            Console.WriteLine($"Début : {DateTime.Now:HH:mm:ss}");
-            Console.WriteLine(new string('-', 72));
+            Debug.WriteLine();
+            Debug.WriteLine($"Recherche de \"{query}\" dans : {path}");
+            Debug.WriteLine($"Début : {DateTime.Now:HH:mm:ss}");
+            Debug.WriteLine(new string('-', 72));
 
             // Une instance neuve par recherche, car ResearchCommand conserve son état interne.
             var command = new ResearchCommand();
@@ -73,17 +73,17 @@ public static class Program
 
             stopwatch.Stop();
 
-            Console.WriteLine(new string('-', 72));
-            Console.WriteLine($"Recherche terminée : {resultCount} résultat(s)");
-            Console.WriteLine($"Durée : {stopwatch.Elapsed}");
-            Console.WriteLine($"Fin : {DateTime.Now:HH:mm:ss}");
-            Console.WriteLine();
+            Debug.WriteLine(new string('-', 72));
+            Debug.WriteLine($"Recherche terminée : {resultCount} résultat(s)");
+            Debug.WriteLine($"Durée : {stopwatch.Elapsed}");
+            Debug.WriteLine($"Fin : {DateTime.Now:HH:mm:ss}");
+            Debug.WriteLine();
 
             return true;
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"Erreur pendant la recherche : {ex}");
+            Debug.WriteLine($"Erreur pendant la recherche : {ex}");
             return false;
         }
         finally
