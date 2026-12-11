@@ -20,7 +20,7 @@ public static class Program
     {
         long count = 0;
 
-        await foreach (string file in results)
+        await foreach (string file in results.ConfigureAwait(false))
         {
             Console.WriteLine(file);
             SearchResultFound?.Invoke(query, file);
@@ -31,15 +31,14 @@ public static class Program
     }
 
     /// <summary>
-    /// Lance une recherche et consomme les flux asynchrones au fur et à mesure.
-    /// Les résultats sont affichés dans CMD et transmis à l'interface.
+    /// Lance la recherche et consomme chaque flux sur un worker indépendant.
+    /// Le callback de ResearchCommand ne fait que planifier le consommateur puis retourne.
     /// </summary>
     public static async Task<bool> StartSearchAsync(string query)
     {
-        if (Interlocked.Exchange(ref _isSearching, 1) == 1)
+        if (Interlocked.CompareExchange(ref _isSearching, 1, 0) != 0)
         {
             Console.WriteLine("Une recherche est déjà en cours. Attendez sa fin avant d'en lancer une autre.");
-            SearchCompleted?.Invoke(query);
             return false;
         }
 
@@ -57,12 +56,10 @@ public static class Program
             // Une instance neuve par recherche, car ResearchCommand conserve son état interne.
             var command = new ResearchCommand();
 
-            // Chaque worker fournit son flux asynchrone. On le consomme immédiatement
-            // afin que les fichiers remontent dans l'interface au fil de la recherche.
             await command.StartSearch(
                 path,
                 query,
-                results => consumers.Add(ConsumeResultsAsync(query, results)),
+                results => consumers.Add(Task.Run(() => ConsumeResultsAsync(query, results))),
                 new FilterReach(null),
                 5);
 
