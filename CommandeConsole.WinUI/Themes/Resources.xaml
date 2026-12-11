@@ -1,4 +1,16 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
-    <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#CCCCCC" />
-    <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#E0E0E0" />
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#D8DEE9" />
+            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#E3E8F0" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#3A414D" />
+            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#343B47" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="{StaticResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="{StaticResource SystemColorWindowTextColor}" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>
