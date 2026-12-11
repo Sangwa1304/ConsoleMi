@@ -50,7 +50,7 @@
                 </StackPanel>
 
                 <StackPanel Grid.Row="2" Spacing="10">
-                    <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}"
+                    <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
                     <TextBlock Text="APPARENCE" FontSize="10" CharacterSpacing="110" Opacity="0.55" Margin="10,4,0,0" />
                     <ComboBox x:Name="ThemeSelector" SelectedIndex="0" HorizontalAlignment="Stretch" SelectionChanged="ThemeSelector_SelectionChanged">
                         <ComboBoxItem Content="Clair" />
