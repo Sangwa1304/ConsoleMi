@@ -1,54 +1,71 @@
-﻿using CommandMiCorp;
+﻿using System.Diagnostics;
+using CommandMiCorp;
 using CommandMiCorp.Commands;
 
-internal class Program
+namespace CommandeConsole;
+
+public static class Program
 {
-    static long co = 0;
+    private static int _isSearching;
 
-    // Ancien mode console conservé, mais non lancé par l'interface WPF.
-    private static async Task RunConsoleAsync(string[] args)
+    public static bool IsSearching => Volatile.Read(ref _isSearching) == 1;
+
+    /// <summary>
+    /// Point d'entrée commun appelé par l'interface WPF.
+    /// Les résultats restent écrits dans la console du processus.
+    /// </summary>
+    public static async Task<bool> StartSearchAsync(string query)
     {
-        string path = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        string[] filterex = [".pdf", ".exe"];
-        while(true)
+        if (Interlocked.Exchange(ref _isSearching, 1) == 1)
         {
-            Console.Write("Ecrit : ");
-            var quest = Console.ReadLine();
-
-            if (quest == null) continue;
-            if (quest == "exit") break;
-
-            Console.WriteLine($"Recherche de {quest} dans {path} : ");
-            var t = DateTime.Now;
-            co = 0;
-            Console.WriteLine(DateTime.Now);
-            await new ResearchCommand().StartSearch(path, quest, Show, new(null), 5);
-            await Task.WhenAll(Shower);
-            Shower = [];
-            Console.WriteLine(DateTime.Now);
-            Console.WriteLine(t-DateTime.Now);
-            Console.WriteLine(co);
+            Console.WriteLine("Une recherche est déjà en cours. Attendez sa fin avant d'en lancer une autre.");
+            return false;
         }
-    }
 
-    public static IEnumerable<Task> Shower = [];
-
-    public static async Task Show(string f)
-    {
-        Shower = Shower.Append(Taf(f));
-    }
-
-    private static async Task Taf(string f)
-    {
-        co++;
-        Console.WriteLine(f);
-    }
-
-    public static async void ShowSync(IAsyncEnumerable<string> f)
-    {
-        await foreach(var p in f)
+        try
         {
-            _ = Show(p);
+            string path = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            long resultCount = 0;
+            var stopwatch = Stopwatch.StartNew();
+
+            Console.WriteLine();
+            Console.WriteLine($"Recherche de \"{query}\" dans : {path}");
+            Console.WriteLine($"Début : {DateTime.Now:HH:mm:ss}");
+            Console.WriteLine(new string('-', 72));
+
+            // Une instance neuve par recherche, car ResearchCommand conserve son état interne.
+            var command = new ResearchCommand();
+
+            await command.StartSearch(
+                path,
+                query,
+                file =>
+                {
+                    Console.WriteLine(file);
+                    Interlocked.Increment(ref resultCount);
+                    return Task.CompletedTask;
+                },
+                new FilterReach(null),
+                5);
+
+            stopwatch.Stop();
+
+            Console.WriteLine(new string('-', 72));
+            Console.WriteLine($"Recherche terminée : {resultCount} résultat(s)");
+            Console.WriteLine($"Durée : {stopwatch.Elapsed}");
+            Console.WriteLine($"Fin : {DateTime.Now:HH:mm:ss}");
+            Console.WriteLine();
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Erreur pendant la recherche : {ex}");
+            return false;
+        }
+        finally
+        {
+            Volatile.Write(ref _isSearching, 0);
         }
     }
 }
