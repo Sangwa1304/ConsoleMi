@@ -7,19 +7,31 @@ namespace CommandMiCorp.Commands;
 //et un resultat de 1106 fichiers trouver avec pour dossier d'origine C:/user/.../
 public class ResearchCommand 
 {
-    readonly EnumerableSync<IEnumerable<string>> Collection = new();
+    readonly EnumerableSync<IEnumerable<string>> Collection = [];
     readonly string[] PaternStart = ["."];
     readonly string[] PaternContains =["AppData"];
     Task? Tak = null;
 
     private async IAsyncEnumerable<string> Research(string path, string context, FilterReach filter)
     {
-        IEnumerable<Task> spanS = [];
+        WhenAction = [];
+        Tak = null;
         if (Path.Exists(path))
         {
             string target = Directory.Exists(path) ? path :
                 Path.GetDirectoryName(path) ?? throw new ArgumentException(null, nameof(path));
-            if(Tak == null)Tak = Task.Run(async ()=>{Reaserch(target,context ,(Task t) => { spanS = spanS.Append(t); }); await Task.WhenAll(spanS); Collection.CompleteAdding();});
+            Tak ??= Task.Run(async ()=>
+            {
+                Reaserch(target, context);
+                while(true)
+                {
+                    var f = WhenAction.Count;
+                    await Task.Delay(100);
+                    if (f == WhenAction.Count) break;
+                }
+                await Task.WhenAll(WhenAction);
+                Collection.CompleteAdding();
+            });
             await foreach (var d in Collection)
             {
                 await foreach (var file in filter.Filter(d))
@@ -42,10 +54,10 @@ public class ResearchCommand
     public async Task StartSearch(string path,string context, Action<IAsyncEnumerable<string>> consomator, FilterReach filter, int countConsomator = 4)
     {
         
-        IEnumerable<Task> span = [];
+        ConcurrentBag<Task> span = [];
         for (int i = 0; i < countConsomator; i++)
         {
-            span = span.Append(Search(path, context, filter, consomator));
+            span.Add(Search(path, context, filter, consomator));
             await Task.Delay(2);
         }
         await Task.WhenAll(span);
@@ -62,10 +74,10 @@ public class ResearchCommand
     /// <returns></returns>
     public async Task StartSearch(string path, string context, Func<string,Task> consomator, FilterReach filter, int countConsomator = 4)
     {
-        IEnumerable<Task> span = [];
+        ConcurrentBag<Task> span = [];
         for (int i = 0; i < countConsomator; i++)
         {
-            span = span.Append(Search(path, context, filter, consomator));
+            span.Add(Search(path, context, filter, consomator));
             await Task.Delay(2);
         }
         await Task.WhenAll(span);
@@ -83,31 +95,32 @@ public class ResearchCommand
             _=consomator.Invoke(p);
         }
     }
-    void Reaserch(string path, string context, Action<Task> whenAction, int profondeur = 0)
+    public ConcurrentBag<Task> WhenAction = [];
+    async void Reaserch(string path, string context, int profondeur = 0)
     {
         try
         {
-
             Collection.Add(Directory.EnumerateFiles(path, $"*{context}*",SearchOption.TopDirectoryOnly));
+            await Task.Delay(1);
+            if (profondeur > 9)
+            {
+                return;
+            }
+            foreach (var dir in Directory.EnumerateDirectories(path))
+            {
+                if (PaternStart.Any(p => Path.GetFileName(dir).StartsWith(p))) continue;
+                else if (PaternContains.Any(p => dir.Contains(p, StringComparison.CurrentCultureIgnoreCase))) continue;
+                WhenAction.Add(RelanceReaserch(dir, context, profondeur + 1));
+                
+            }
         }
-        catch(Exception)
+        catch (Exception)
         {
             return;
-        }
-
-        if (profondeur > 9)
-        {
-            return;
-        }
-        foreach(var dir in Directory.EnumerateDirectories(path))
-        {
-            if(PaternStart.Any(p => Path.GetFileName(dir).StartsWith(p))) continue;
-            else if(PaternContains.Any(p => dir.Contains(p, StringComparison.CurrentCultureIgnoreCase))) continue;
-            whenAction?.Invoke(relanceReaserch(dir,context, whenAction,profondeur + 1));
         }
     }
-    private async Task relanceReaserch(string dir, string context, Action<Task> whenAction, int v)
+    private async Task RelanceReaserch(string dir, string context,  int profondeur)
     {
-        Reaserch(dir, context, whenAction, v + 1);
+        Reaserch(dir, context, profondeur + 1);
     }
 }
