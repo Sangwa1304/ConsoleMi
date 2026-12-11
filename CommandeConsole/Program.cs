@@ -53,7 +53,7 @@ public static class Program
             var consumers = new ConcurrentBag<Task<long>>();
             var stopwatch = Stopwatch.StartNew();
 
-            Debug.WriteLine();
+            Debug.WriteLine("\n");
             Debug.WriteLine($"Recherche de \"{query}\" dans : {path}");
             Debug.WriteLine($"Début : {DateTime.Now:HH:mm:ss}");
             Debug.WriteLine(new string('-', 72));
@@ -77,7 +77,7 @@ public static class Program
             Debug.WriteLine($"Recherche terminée : {resultCount} résultat(s)");
             Debug.WriteLine($"Durée : {stopwatch.Elapsed}");
             Debug.WriteLine($"Fin : {DateTime.Now:HH:mm:ss}");
-            Debug.WriteLine();
+            Debug.WriteLine("\n");
 
             return true;
         }

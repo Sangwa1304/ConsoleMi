@@ -18,7 +18,6 @@
     <Grid Margin="12">
         <StackPanel x:Name="WindowContent">
             <Border x:Name="SearchBar"
-                    Height="72"
                     Background="{DynamicResource CardBackground}"
                     BorderBrush="{DynamicResource CardBorderBrush}"
                     BorderThickness="1"
