@@ -11,6 +11,7 @@ public static class Program
     public static bool IsSearching => Volatile.Read(ref _isSearching) == 1;
 
     public static event Action<string, string>? SearchResultFound;
+    public static event Action<string>? SearchCompleted;
 
     /// <summary>
     /// Lance une recherche. Les résultats sont affichés dans CMD et transmis à l'interface.
@@ -20,6 +21,7 @@ public static class Program
         if (Interlocked.Exchange(ref _isSearching, 1) == 1)
         {
             Console.WriteLine("Une recherche est déjà en cours. Attendez sa fin avant d'en lancer une autre.");
+            SearchCompleted?.Invoke(query);
             return false;
         }
 
@@ -68,6 +70,7 @@ public static class Program
         finally
         {
             Volatile.Write(ref _isSearching, 0);
+            SearchCompleted?.Invoke(query);
         }
     }
 }
