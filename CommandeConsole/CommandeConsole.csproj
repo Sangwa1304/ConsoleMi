@@ -6,7 +6,7 @@
 
   <PropertyGroup>
     <!-- Exe conserve une vraie console lorsque l'application est lancée depuis CMD. -->
-    <OutputType>Exe</OutputType>
+    <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
